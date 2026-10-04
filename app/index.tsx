@@ -29,6 +29,7 @@ export default function TaskListScreen() {
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[sheet.root, { backgroundColor: colors.background }]}>
       <Stack.Screen
         options={{
+          title: '',
           headerRight: () => (
             <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
               <Ionicons name="settings-outline" size={24} color={colors.text} />
@@ -50,24 +51,21 @@ export default function TaskListScreen() {
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
-            <Text style={[sheet.subheading, { color: colors.textMuted }]}>Учебные задачи на сегодня</Text>
-            <View style={sheet.statsRow}>
-              <View style={[sheet.statTile, { backgroundColor: colors.primarySoft }]}>
-                <Text style={[sheet.statNumber, { color: colors.primary }]}>{tasks.length}</Text>
-                <Text style={[sheet.statCaption, { color: colors.textMuted }]}>Всего</Text>
-              </View>
-              <View style={[sheet.statTile, { backgroundColor: colors.successSoft }]}>
-                <Text style={[sheet.statNumber, { color: colors.success }]}>{completedCount}</Text>
-                <Text style={[sheet.statCaption, { color: colors.textMuted }]}>Выполнено</Text>
-              </View>
-            </View>
-            <View style={[sheet.filters, { backgroundColor: colors.border }]}>
+            <Text style={[sheet.heading, { color: colors.text }]}>Campus Planner</Text>
+            <Text style={[sheet.stats, { color: colors.textMuted }]}>
+              Всего: {tasks.length} · Выполнено: {completedCount}
+            </Text>
+            <View style={sheet.filters}>
               {FILTER_OPTIONS.map((option) => {
                 const isCurrent = option.key === statusFilter;
                 return (
                   <Pressable
                     key={option.key}
-                    style={[sheet.filter, isCurrent && { backgroundColor: colors.card }]}
+                    style={[
+                      sheet.filter,
+                      { borderColor: isCurrent ? colors.primarySoft : colors.border },
+                      isCurrent && { backgroundColor: colors.primarySoft },
+                    ]}
                     onPress={() => setStatusFilter(option.key)}
                   >
                     <Text
@@ -87,17 +85,17 @@ export default function TaskListScreen() {
         }
         ListEmptyComponent={
           <View style={sheet.emptyBox}>
-            <Ionicons name="clipboard-outline" size={44} color={colors.textMuted} />
+            <Ionicons name="checkmark-done-circle-outline" size={56} color={colors.ring} />
             <Text style={[sheet.empty, { color: colors.textMuted }]}>Список пока пуст</Text>
           </View>
         }
       />
       <Pressable
         accessibilityLabel="Добавить задачу"
-        style={[sheet.fab, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+        style={[sheet.fab, { backgroundColor: colors.primary }]}
         onPress={() => router.push('/task/new')}
       >
-        <Ionicons name="add" size={28} color={colors.onPrimary} />
+        <Ionicons name="add" size={30} color={colors.onPrimary} />
       </Pressable>
     </SafeAreaView>
   );
@@ -105,29 +103,27 @@ export default function TaskListScreen() {
 
 const sheet = StyleSheet.create({
   root: { flex: 1 },
-  list: { padding: 20, paddingBottom: 110 },
+  list: { paddingHorizontal: 20, paddingBottom: 110 },
   header: { marginBottom: 4 },
-  subheading: { fontSize: 15, marginBottom: 14 },
-  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
-  statTile: { flex: 1, borderRadius: 16, padding: 14 },
-  statNumber: { fontSize: 28, fontWeight: '800' },
-  statCaption: { fontSize: 13, marginTop: 2 },
-  filters: { flexDirection: 'row', borderRadius: 14, padding: 4, marginBottom: 14 },
-  filter: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11 },
-  emptyBox: { alignItems: 'center', gap: 8, marginTop: 40 },
-  empty: { fontSize: 15 },
+  heading: { fontSize: 32, fontWeight: '800' },
+  stats: { fontSize: 14, marginTop: 2, marginBottom: 14 },
+  filters: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+  filter: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1 },
+  emptyBox: { alignItems: 'center', gap: 8, marginTop: 56 },
+  empty: { fontSize: 16 },
   fab: {
     position: 'absolute',
     right: 20,
-    bottom: 24,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    bottom: 28,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
+    shadowColor: '#000000',
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
   },
 });
