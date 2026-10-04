@@ -13,6 +13,7 @@ import { PRIORITY_LABELS, priorityColor } from '../../constants/priority';
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
+import { formatIsoDate } from '../../utils/date';
 import { isOverdue } from '../../utils/task';
 import { AppButton } from '../ui/AppButton';
 
@@ -128,7 +129,7 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
             </View>
             <View style={sheet.metaItem}>
               <Ionicons name="alarm-outline" size={14} color={colors.textMuted} />
-              <Text style={[sheet.detailLine, { color: colors.textMuted }]}>Срок: {task.dueDate ?? 'не указан'}</Text>
+              <Text style={[sheet.detailLine, { color: colors.textMuted }]}>Срок: {task.dueDate ? formatIsoDate(task.dueDate) : 'не указан'}</Text>
             </View>
             <View style={sheet.detailActions}>
               <AppButton compact icon="create-outline" variant="secondary" label="Редактировать" onPress={() => onEdit(task.id)} />
