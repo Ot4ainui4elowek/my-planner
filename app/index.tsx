@@ -29,6 +29,11 @@ export default function TaskListScreen() {
     [tasks, statusFilter, searchText],
   );
   const isSearching = searchText.trim() !== '';
+  const tabCounts: Record<StatusFilter, number> = {
+    all: counts.total,
+    active: counts.active,
+    completed: counts.completed,
+  };
 
   return (
     <Screen>
@@ -57,10 +62,6 @@ export default function TaskListScreen() {
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
-            <Text style={[sheet.heading, { color: colors.text }]}>Campus Planner</Text>
-            <Text style={[sheet.stats, { color: colors.textMuted }]}>
-              Всего: {counts.total} · Активных: {counts.active} · Выполнено: {counts.completed}
-            </Text>
             <View style={[sheet.searchBox, { backgroundColor: colors.surface }]}>
               <Ionicons name="search" size={18} color={colors.textMuted} />
               <TextInput
@@ -96,7 +97,7 @@ export default function TaskListScreen() {
                         fontWeight: isCurrent ? '700' : '400',
                       }}
                     >
-                      {option.label}
+                      {option.label} {tabCounts[option.key]}
                     </Text>
                   </Pressable>
                 );
@@ -128,8 +129,6 @@ export default function TaskListScreen() {
 const sheet = StyleSheet.create({
   list: { paddingHorizontal: spacing.md + 4, paddingBottom: 110 },
   header: { gap: spacing.sm + 4, marginBottom: spacing.xs },
-  heading: { fontSize: 32, fontWeight: '800' },
-  stats: { fontSize: 14, marginTop: -spacing.sm },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
