@@ -1,6 +1,8 @@
-import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { TaskCard } from '../src/components/TaskCard';
 import { useTasks } from '../src/context/TasksContext';
 import { useTheme } from '../src/context/ThemeContext';
@@ -24,63 +26,108 @@ export default function TaskListScreen() {
   );
 
   return (
-    <FlatList
-      data={visibleTasks}
-      keyExtractor={(task) => task.id}
-      contentContainerStyle={sheet.list}
-      renderItem={({ item: task }) => (
-        <TaskCard
-          task={task}
-          onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
-          onToggle={toggleTask}
-          onDelete={removeTask}
-        />
-      )}
-      ListHeaderComponent={
-        <View>
-          <Text style={[sheet.stats, { color: colors.textMuted }]}>
-            Всего: {tasks.length} · Выполнено: {completedCount}
-          </Text>
-          <View style={sheet.topButtons}>
-            <Pressable style={[sheet.mainBtn, { backgroundColor: colors.primary }]} onPress={() => router.push('/task/new')}>
-              <Text style={[sheet.mainBtnText, { color: colors.onPrimary }]}>+ Добавить задачу</Text>
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[sheet.root, { backgroundColor: colors.background }]}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
+              <Ionicons name="settings-outline" size={24} color={colors.text} />
             </Pressable>
-            <Pressable
-              style={[sheet.sideBtn, { borderColor: colors.border }]}
-              onPress={() => router.push('/settings')}
-            >
-              <Text style={{ color: colors.text }}>Настройки</Text>
-            </Pressable>
+          ),
+        }}
+      />
+      <FlatList
+        data={visibleTasks}
+        keyExtractor={(task) => task.id}
+        contentContainerStyle={sheet.list}
+        renderItem={({ item: task }) => (
+          <TaskCard
+            task={task}
+            onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
+            onToggle={toggleTask}
+            onDelete={removeTask}
+          />
+        )}
+        ListHeaderComponent={
+          <View style={sheet.header}>
+            <Text style={[sheet.subheading, { color: colors.textMuted }]}>Учебные задачи на сегодня</Text>
+            <View style={sheet.statsRow}>
+              <View style={[sheet.statTile, { backgroundColor: colors.primarySoft }]}>
+                <Text style={[sheet.statNumber, { color: colors.primary }]}>{tasks.length}</Text>
+                <Text style={[sheet.statCaption, { color: colors.textMuted }]}>Всего</Text>
+              </View>
+              <View style={[sheet.statTile, { backgroundColor: colors.successSoft }]}>
+                <Text style={[sheet.statNumber, { color: colors.success }]}>{completedCount}</Text>
+                <Text style={[sheet.statCaption, { color: colors.textMuted }]}>Выполнено</Text>
+              </View>
+            </View>
+            <View style={[sheet.filters, { backgroundColor: colors.border }]}>
+              {FILTER_OPTIONS.map((option) => {
+                const isCurrent = option.key === statusFilter;
+                return (
+                  <Pressable
+                    key={option.key}
+                    style={[sheet.filter, isCurrent && { backgroundColor: colors.card }]}
+                    onPress={() => setStatusFilter(option.key)}
+                  >
+                    <Text
+                      style={{
+                        color: isCurrent ? colors.primary : colors.textMuted,
+                        fontSize: 13,
+                        fontWeight: isCurrent ? '700' : '400',
+                      }}
+                    >
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
-          <View style={sheet.filters}>
-            {FILTER_OPTIONS.map((option) => {
-              const isCurrent = option.key === statusFilter;
-              return (
-                <Pressable
-                  key={option.key}
-                  style={[sheet.filter, { backgroundColor: isCurrent ? colors.primary : colors.card }]}
-                  onPress={() => setStatusFilter(option.key)}
-                >
-                  <Text style={{ color: isCurrent ? colors.onPrimary : colors.text, fontSize: 13 }}>{option.label}</Text>
-                </Pressable>
-              );
-            })}
+        }
+        ListEmptyComponent={
+          <View style={sheet.emptyBox}>
+            <Ionicons name="clipboard-outline" size={44} color={colors.textMuted} />
+            <Text style={[sheet.empty, { color: colors.textMuted }]}>Список пока пуст</Text>
           </View>
-        </View>
-      }
-      ListEmptyComponent={<Text style={[sheet.empty, { color: colors.textMuted }]}>Список пока пуст</Text>}
-    />
+        }
+      />
+      <Pressable
+        accessibilityLabel="Добавить задачу"
+        style={[sheet.fab, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+        onPress={() => router.push('/task/new')}
+      >
+        <Ionicons name="add" size={28} color={colors.onPrimary} />
+      </Pressable>
+    </SafeAreaView>
   );
 }
 
 const sheet = StyleSheet.create({
-  list: { padding: 16 },
-  stats: { fontSize: 14, marginBottom: 12 },
-  topButtons: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  mainBtn: { flex: 1, borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  mainBtnText: { fontWeight: '600', fontSize: 15 },
-  sideBtn: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 14, justifyContent: 'center' },
-  filters: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  filter: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8 },
-  empty: { textAlign: 'center', marginTop: 32, fontSize: 15 },
+  root: { flex: 1 },
+  list: { padding: 20, paddingBottom: 110 },
+  header: { marginBottom: 4 },
+  subheading: { fontSize: 15, marginBottom: 14 },
+  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
+  statTile: { flex: 1, borderRadius: 16, padding: 14 },
+  statNumber: { fontSize: 28, fontWeight: '800' },
+  statCaption: { fontSize: 13, marginTop: 2 },
+  filters: { flexDirection: 'row', borderRadius: 14, padding: 4, marginBottom: 14 },
+  filter: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11 },
+  emptyBox: { alignItems: 'center', gap: 8, marginTop: 40 },
+  empty: { fontSize: 15 },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 24,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
 });

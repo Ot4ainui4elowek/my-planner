@@ -1,8 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { TaskDraft, TaskPriority } from '../types/task';
-import { PRIORITY_LABELS, PRIORITY_ORDER } from './priority';
+import { PRIORITY_LABELS, PRIORITY_ORDER, priorityColor } from './priority';
 
 interface TaskFormInputs {
   initialDraft?: TaskDraft;
@@ -41,9 +42,10 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDr
 
   return (
     <View style={sheet.form}>
+      <Text style={[sheet.label, { color: colors.textMuted }]}>Название</Text>
       <TextInput
         style={fieldLook(!!titleError)}
-        placeholder="Название задачи"
+        placeholder="Что нужно сделать"
         placeholderTextColor={colors.textMuted}
         value={title}
         onChangeText={(text) => {
@@ -52,9 +54,10 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDr
         }}
       />
       {!!titleError && <Text style={[sheet.error, { color: colors.danger }]}>{titleError}</Text>}
+      <Text style={[sheet.label, { color: colors.textMuted }]}>Предмет</Text>
       <TextInput
         style={fieldLook(!!subjectError)}
-        placeholder="Предмет"
+        placeholder="Например, Математика"
         placeholderTextColor={colors.textMuted}
         value={subject}
         onChangeText={(text) => {
@@ -63,23 +66,25 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDr
         }}
       />
       {!!subjectError && <Text style={[sheet.error, { color: colors.danger }]}>{subjectError}</Text>}
+      <Text style={[sheet.label, { color: colors.textMuted }]}>Приоритет</Text>
       <View style={sheet.priorities}>
         {PRIORITY_ORDER.map((level) => {
           const isSelected = priority === level;
+          const tint = priorityColor(level, colors);
           return (
             <Pressable
               key={level}
               style={[
                 sheet.chip,
-                { borderColor: isSelected ? colors.primary : colors.border },
-                isSelected && { backgroundColor: colors.primary },
+                { borderColor: isSelected ? tint : colors.border, backgroundColor: isSelected ? tint : colors.card },
               ]}
               onPress={() => {
                 setPriority(level);
                 announceChange({ priority: level });
               }}
             >
-              <Text style={{ color: isSelected ? colors.onPrimary : colors.text, fontSize: 13 }}>
+              <Ionicons name="flag" size={14} color={isSelected ? '#FFFFFF' : tint} />
+              <Text style={{ color: isSelected ? '#FFFFFF' : colors.text, fontSize: 13, fontWeight: '600' }}>
                 {PRIORITY_LABELS[level]}
               </Text>
             </Pressable>
@@ -87,6 +92,7 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDr
         })}
       </View>
       <Pressable style={[sheet.submit, { backgroundColor: colors.primary }]} onPress={submit}>
+        <Ionicons name="checkmark" size={20} color={colors.onPrimary} />
         <Text style={[sheet.submitText, { color: colors.onPrimary }]}>{submitLabel}</Text>
       </Pressable>
     </View>
@@ -95,10 +101,28 @@ export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDr
 
 const sheet = StyleSheet.create({
   form: { gap: 8 },
-  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
+  label: { fontSize: 13, fontWeight: '600', marginTop: 6 },
+  input: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15 },
   error: { fontSize: 12 },
   priorities: { flexDirection: 'row', gap: 8 },
-  chip: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8, borderWidth: 1 },
-  submit: { borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
-  submitText: { fontWeight: '600', fontSize: 15 },
+  chip: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 11,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  submit: {
+    flexDirection: 'row',
+    gap: 6,
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginTop: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitText: { fontWeight: '700', fontSize: 15 },
 });

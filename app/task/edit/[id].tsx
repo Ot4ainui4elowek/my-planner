@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { TaskForm } from '../../../src/components/TaskForm';
@@ -14,6 +15,7 @@ export default function EditTaskScreen() {
   if (!task) {
     return (
       <View style={sheet.centered}>
+        <Ionicons name="help-circle-outline" size={52} color={colors.textMuted} />
         <Text style={[sheet.missing, { color: colors.text }]}>Задача не найдена</Text>
         <Pressable style={[sheet.btn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/')}>
           <Text style={[sheet.btnText, { color: colors.onPrimary }]}>К списку задач</Text>
@@ -39,9 +41,9 @@ export default function EditTaskScreen() {
 }
 
 const sheet = StyleSheet.create({
-  content: { padding: 16 },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 },
+  content: { padding: 20 },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14, padding: 20 },
   missing: { fontSize: 18, fontWeight: '600' },
-  btn: { borderRadius: 10, paddingVertical: 12, paddingHorizontal: 20, alignItems: 'center' },
-  btnText: { fontWeight: '600', fontSize: 15 },
+  btn: { borderRadius: 14, paddingVertical: 14, paddingHorizontal: 20, alignItems: 'center' },
+  btnText: { fontWeight: '700', fontSize: 15 },
 });
