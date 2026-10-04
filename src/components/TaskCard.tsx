@@ -25,8 +25,7 @@ export function TaskCard({ task, onToggle, onDelete }: TaskCardInputs) {
   const accent = PRIORITY_COLORS[task.priority];
 
   return (
-    <View style={[sheet.card, task.isCompleted && sheet.cardDone]}>
-      <View style={[sheet.stripe, { backgroundColor: accent }]} />
+    <View style={[sheet.row, task.isCompleted && sheet.rowDone]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: task.isCompleted }}
@@ -34,62 +33,55 @@ export function TaskCard({ task, onToggle, onDelete }: TaskCardInputs) {
         onPress={() => onToggle(task.id)}
         style={[sheet.checkbox, task.isCompleted && sheet.checkboxDone]}
       >
-        {task.isCompleted && <Ionicons name="checkmark" size={16} color={palette.onPrimary} />}
+        {task.isCompleted && <Ionicons name="checkmark" size={15} color={palette.onPrimary} />}
       </Pressable>
       <View style={sheet.info}>
         <Text style={[sheet.title, task.isCompleted && sheet.titleDone]}>{task.title}</Text>
         <View style={sheet.meta}>
           <View style={sheet.metaItem}>
-            <Ionicons name="book-outline" size={14} color={palette.textMuted} />
+            <Ionicons name="book-outline" size={13} color={palette.textMuted} />
             <Text style={sheet.metaText}>{task.subject}</Text>
           </View>
           <View style={sheet.metaItem}>
-            <Ionicons name="flag" size={14} color={accent} />
+            <Ionicons name="flag" size={13} color={accent} />
             <Text style={[sheet.metaText, { color: accent }]}>{PRIORITY_LABELS[task.priority]}</Text>
           </View>
+          <Text style={sheet.metaText}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
         </View>
-        <Text style={sheet.status}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
       </View>
       <Pressable accessibilityLabel="Удалить задачу" hitSlop={8} onPress={() => onDelete(task.id)} style={sheet.trash}>
-        <Ionicons name="trash-outline" size={20} color={palette.danger} />
+        <Ionicons name="trash-outline" size={20} color={palette.textMuted} />
       </Pressable>
     </View>
   );
 }
 
 const sheet = StyleSheet.create({
-  card: {
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: 12,
-    backgroundColor: palette.card,
-    borderRadius: 16,
-    paddingVertical: 14,
-    paddingRight: 12,
-    paddingLeft: 18,
-    marginBottom: 10,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: palette.border,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: palette.border,
   },
-  cardDone: { opacity: 0.6 },
-  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
+  rowDone: { opacity: 0.55 },
   checkbox: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: palette.border,
+    width: 24,
+    height: 24,
+    marginTop: 1,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: palette.ring,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxDone: { backgroundColor: palette.success, borderColor: palette.success },
   info: { flex: 1, gap: 4 },
-  title: { fontSize: 16, fontWeight: '600', color: palette.text },
+  title: { fontSize: 16, color: palette.text },
   titleDone: { textDecorationLine: 'line-through', color: palette.textMuted },
-  meta: { flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', alignItems: 'center' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { fontSize: 13, color: palette.textMuted },
-  status: { fontSize: 12, color: palette.textMuted },
-  trash: { padding: 6 },
+  metaText: { fontSize: 12, color: palette.textMuted },
+  trash: { padding: 4 },
 });

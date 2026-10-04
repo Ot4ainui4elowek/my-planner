@@ -61,17 +61,9 @@ export default function App() {
           ListHeaderComponent={
             <View style={sheet.header}>
               <Text style={sheet.heading}>Campus Planner</Text>
-              <Text style={sheet.subheading}>Учебные задачи на сегодня</Text>
-              <View style={sheet.statsRow}>
-                <View style={[sheet.statTile, { backgroundColor: palette.primarySoft }]}>
-                  <Text style={[sheet.statNumber, { color: palette.primary }]}>{tasks.length}</Text>
-                  <Text style={sheet.statCaption}>Всего</Text>
-                </View>
-                <View style={[sheet.statTile, { backgroundColor: palette.successSoft }]}>
-                  <Text style={[sheet.statNumber, { color: palette.success }]}>{completedCount}</Text>
-                  <Text style={sheet.statCaption}>Выполнено</Text>
-                </View>
-              </View>
+              <Text style={sheet.stats}>
+                Всего: {tasks.length} · Выполнено: {completedCount}
+              </Text>
               {isFormVisible && <TaskForm onSubmit={addTask} />}
               <View style={sheet.filters}>
                 {FILTERS.map((option) => {
@@ -91,7 +83,7 @@ export default function App() {
           }
           ListEmptyComponent={
             <View style={sheet.emptyBox}>
-              <Ionicons name="clipboard-outline" size={44} color={palette.textMuted} />
+              <Ionicons name="checkmark-done-circle-outline" size={56} color={palette.ring} />
               <Text style={sheet.empty}>Список пока пуст</Text>
             </View>
           }
@@ -101,7 +93,7 @@ export default function App() {
           style={sheet.fab}
           onPress={() => setFormVisible((visible) => !visible)}
         >
-          <Ionicons name={isFormVisible ? 'close' : 'add'} size={28} color={palette.onPrimary} />
+          <Ionicons name={isFormVisible ? 'close' : 'add'} size={30} color={palette.onPrimary} />
         </Pressable>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -110,41 +102,37 @@ export default function App() {
 
 const sheet = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.background },
-  list: { padding: 20, paddingBottom: 110 },
+  list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 110 },
   header: { marginBottom: 4 },
-  heading: { fontSize: 30, fontWeight: '800', color: palette.text },
-  subheading: { fontSize: 15, color: palette.textMuted, marginTop: 2, marginBottom: 16 },
-  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
-  statTile: { flex: 1, borderRadius: 16, padding: 14 },
-  statNumber: { fontSize: 28, fontWeight: '800' },
-  statCaption: { fontSize: 13, color: palette.textMuted, marginTop: 2 },
-  filters: {
-    flexDirection: 'row',
-    backgroundColor: palette.border,
-    borderRadius: 14,
-    padding: 4,
-    marginBottom: 14,
+  heading: { fontSize: 32, fontWeight: '800', color: palette.text },
+  stats: { fontSize: 14, color: palette.textMuted, marginTop: 2, marginBottom: 14 },
+  filters: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+  filter: {
+    paddingVertical: 7,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
-  filter: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11 },
-  filterActive: { backgroundColor: palette.card },
+  filterActive: { backgroundColor: palette.primarySoft, borderColor: palette.primarySoft },
   filterText: { fontSize: 13, color: palette.textMuted },
   filterTextActive: { color: palette.primary, fontWeight: '700' },
-  emptyBox: { alignItems: 'center', gap: 8, marginTop: 40 },
-  empty: { color: palette.textMuted, fontSize: 15 },
+  emptyBox: { alignItems: 'center', gap: 8, marginTop: 56 },
+  empty: { color: palette.textMuted, fontSize: 16 },
   fab: {
     position: 'absolute',
     right: 20,
-    bottom: 24,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    bottom: 28,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     backgroundColor: palette.primary,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
-    shadowColor: palette.primary,
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
+    shadowColor: '#000000',
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
   },
 });

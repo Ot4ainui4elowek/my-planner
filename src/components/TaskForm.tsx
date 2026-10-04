@@ -35,9 +35,8 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
 
   return (
     <View style={sheet.form}>
-      <Text style={sheet.heading}>Новая задача</Text>
       <TextInput
-        style={[sheet.input, !!titleError && sheet.inputError]}
+        style={[sheet.titleInput, !!titleError && sheet.inputError]}
         placeholder="Название задачи"
         placeholderTextColor={palette.textMuted}
         value={title}
@@ -45,7 +44,7 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
       />
       {!!titleError && <Text style={sheet.error}>{titleError}</Text>}
       <TextInput
-        style={[sheet.input, !!subjectError && sheet.inputError]}
+        style={[sheet.subjectInput, !!subjectError && sheet.inputError]}
         placeholder="Предмет"
         placeholderTextColor={palette.textMuted}
         value={subject}
@@ -58,20 +57,18 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
           return (
             <Pressable
               key={level}
-              style={[
-                sheet.chip,
-                isSelected && { backgroundColor: PRIORITY_COLORS[level], borderColor: PRIORITY_COLORS[level] },
-              ]}
+              style={[sheet.chip, isSelected && { borderColor: PRIORITY_COLORS[level], backgroundColor: palette.surface }]}
               onPress={() => setPriority(level)}
             >
-              <Ionicons name="flag" size={14} color={isSelected ? palette.onPrimary : PRIORITY_COLORS[level]} />
-              <Text style={[sheet.chipText, isSelected && sheet.chipTextActive]}>{PRIORITY_LABELS[level]}</Text>
+              <Ionicons name="flag" size={14} color={PRIORITY_COLORS[level]} />
+              <Text style={[sheet.chipText, isSelected && { color: PRIORITY_COLORS[level], fontWeight: '600' }]}>
+                {PRIORITY_LABELS[level]}
+              </Text>
             </Pressable>
           );
         })}
       </View>
       <Pressable style={sheet.submit} onPress={handleSubmit}>
-        <Ionicons name="add" size={20} color={palette.onPrimary} />
         <Text style={sheet.submitText}>Добавить</Text>
       </Pressable>
     </View>
@@ -81,25 +78,16 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
 const sheet = StyleSheet.create({
   form: {
     backgroundColor: palette.card,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 16,
-    gap: 10,
+    borderRadius: 14,
+    padding: 14,
+    marginBottom: 12,
+    gap: 8,
     borderWidth: 1,
     borderColor: palette.border,
   },
-  heading: { fontSize: 18, fontWeight: '700', color: palette.text },
-  input: {
-    backgroundColor: palette.background,
-    borderWidth: 1,
-    borderColor: palette.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 15,
-    color: palette.text,
-  },
-  inputError: { borderColor: palette.danger },
+  titleInput: { fontSize: 18, fontWeight: '600', color: palette.text, paddingVertical: 6 },
+  subjectInput: { fontSize: 15, color: palette.text, paddingVertical: 6 },
+  inputError: { borderBottomWidth: 1, borderBottomColor: palette.danger },
   error: { color: palette.danger, fontSize: 12 },
   priorities: { flexDirection: 'row', gap: 8 },
   chip: {
@@ -108,21 +96,12 @@ const sheet = StyleSheet.create({
     gap: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderRadius: 12,
+    paddingVertical: 8,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: palette.border,
   },
-  chipText: { color: palette.text, fontSize: 13 },
-  chipTextActive: { color: palette.onPrimary, fontWeight: '600' },
-  submit: {
-    flexDirection: 'row',
-    gap: 6,
-    backgroundColor: palette.primary,
-    borderRadius: 12,
-    paddingVertical: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  chipText: { color: palette.textMuted, fontSize: 13 },
+  submit: { backgroundColor: palette.primary, borderRadius: 8, paddingVertical: 12, alignItems: 'center' },
   submitText: { color: palette.onPrimary, fontWeight: '600', fontSize: 15 },
 });
