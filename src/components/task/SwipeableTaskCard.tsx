@@ -1,4 +1,5 @@
-import { Alert, StyleSheet, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, Text } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeInDown,
@@ -13,6 +14,7 @@ import Animated, {
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
+import { askConfirmation } from '../../utils/confirm';
 import { TaskCard } from './TaskCard';
 
 export const SWIPE_ACTION_THRESHOLD = 90;
@@ -29,12 +31,16 @@ interface SwipeableTaskCardInputs {
 export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: SwipeableTaskCardInputs) {
   const { colors } = useTheme();
   const shiftX = useSharedValue(0);
+  const isDone = task.status === 'completed';
 
   const askDeleteConfirmation = () => {
-    Alert.alert('Удалить задачу?', `«${task.title}» будет удалена.`, [
-      { text: 'Отмена', style: 'cancel' },
-      { text: 'Удалить', style: 'destructive', onPress: () => onDelete(task.id) },
-    ]);
+    askConfirmation({
+      title: 'Удалить задачу?',
+      message: `«${task.title}» будет удалена.`,
+      confirmLabel: 'Удалить',
+      destructive: true,
+      onConfirm: () => onDelete(task.id),
+    });
   };
 
   const dragGesture = Gesture.Pan()
@@ -44,12 +50,13 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
       shiftX.value = Math.max(-SWIPE_MAX_DISTANCE, Math.min(SWIPE_MAX_DISTANCE, event.translationX));
     })
     .onEnd(() => {
-      if (shiftX.value >= SWIPE_ACTION_THRESHOLD) {
+      const finalShift = shiftX.value;
+      shiftX.value = withSpring(0, { damping: 16, stiffness: 180 });
+      if (finalShift >= SWIPE_ACTION_THRESHOLD) {
         runOnJS(onToggle)(task.id);
-      } else if (shiftX.value <= -SWIPE_ACTION_THRESHOLD) {
+      } else if (finalShift <= -SWIPE_ACTION_THRESHOLD) {
         runOnJS(askDeleteConfirmation)();
       }
-      shiftX.value = withSpring(0, { damping: 16, stiffness: 180 });
     });
 
   const slideStyle = useAnimatedStyle(() => ({
@@ -64,8 +71,6 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
     opacity: interpolate(shiftX.value, [-SWIPE_ACTION_THRESHOLD, 0], [1, 0], 'clamp'),
   }));
 
-  const isDone = task.status === 'completed';
-
   return (
     <Animated.View
       entering={FadeInDown.duration(300)}
@@ -74,10 +79,12 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
       style={sheet.slot}
     >
       <Animated.View style={[sheet.zone, sheet.zoneLeft, { backgroundColor: colors.success }, completeZoneStyle]}>
+        <Ionicons name={isDone ? 'refresh' : 'checkmark-circle'} size={22} color="#FFFFFF" />
         <Text style={sheet.zoneText}>{isDone ? 'Вернуть' : 'Выполнить'}</Text>
       </Animated.View>
       <Animated.View style={[sheet.zone, sheet.zoneRight, { backgroundColor: colors.danger }, deleteZoneStyle]}>
         <Text style={sheet.zoneText}>Удалить</Text>
+        <Ionicons name="trash" size={22} color="#FFFFFF" />
       </Animated.View>
       <GestureDetector gesture={dragGesture}>
         <Animated.View style={slideStyle}>
@@ -97,10 +104,12 @@ const sheet = StyleSheet.create({
     left: 0,
     right: 0,
     borderRadius: radius.md,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     paddingHorizontal: spacing.lg,
   },
-  zoneLeft: { alignItems: 'flex-start' },
-  zoneRight: { alignItems: 'flex-end' },
-  zoneText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  zoneLeft: { justifyContent: 'flex-start' },
+  zoneRight: { justifyContent: 'flex-end' },
+  zoneText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 });

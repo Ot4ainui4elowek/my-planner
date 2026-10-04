@@ -6,6 +6,7 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
-  md: 12,
+  sm: 12,
+  md: 16,
+  lg: 20,
 };

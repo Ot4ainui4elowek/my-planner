@@ -15,7 +15,7 @@ export default function EditTaskScreen() {
     return (
       <Screen>
         <EmptyState
-          icon="❓"
+          icon="help-circle-outline"
           title="Задача не найдена"
           actionLabel="К списку задач"
           onAction={() => router.replace('/')}

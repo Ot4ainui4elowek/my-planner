@@ -1,6 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { PRIORITY_LABELS, PRIORITY_ORDER } from '../../constants/priority';
+import { PRIORITY_LABELS, PRIORITY_ORDER, priorityColor } from '../../constants/priority';
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 import { CreateTaskInput, TaskPriority } from '../../types/task';
@@ -80,34 +81,44 @@ export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, on
       <View style={sheet.priorities}>
         {PRIORITY_ORDER.map((level) => {
           const isSelected = priority === level;
+          const tint = priorityColor(level, colors);
           return (
             <Pressable
               key={level}
               style={[
                 sheet.chip,
-                { borderColor: isSelected ? colors.primary : colors.border },
-                isSelected && { backgroundColor: colors.primary },
+                { borderColor: isSelected ? tint : colors.border, backgroundColor: isSelected ? tint : colors.card },
               ]}
               onPress={() => {
                 setPriority(level);
                 announce({ priority: level });
               }}
             >
-              <Text style={{ color: isSelected ? colors.onPrimary : colors.text, fontSize: 13 }}>
+              <Ionicons name="flag" size={14} color={isSelected ? '#FFFFFF' : tint} />
+              <Text style={{ color: isSelected ? '#FFFFFF' : colors.text, fontSize: 13, fontWeight: '600' }}>
                 {PRIORITY_LABELS[level]}
               </Text>
             </Pressable>
           );
         })}
       </View>
-      <AppButton label={submitLabel} onPress={submit} />
+      <AppButton icon="checkmark" label={submitLabel} onPress={submit} />
     </View>
   );
 }
 
 const sheet = StyleSheet.create({
   form: { gap: spacing.sm + 4 },
-  groupLabel: { fontSize: 13 },
+  groupLabel: { fontSize: 13, fontWeight: '600' },
   priorities: { flexDirection: 'row', gap: spacing.sm },
-  chip: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1 },
+  chip: {
+    flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: spacing.sm + 3,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+  },
 });

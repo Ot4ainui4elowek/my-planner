@@ -27,12 +27,12 @@ export function AppInput({ label, errorText, ...inputRest }: AppInputInputs) {
 
 const sheet = StyleSheet.create({
   wrapper: { gap: spacing.xs },
-  label: { fontSize: 13 },
+  label: { fontSize: 13, fontWeight: '600' },
   field: {
     borderWidth: 1,
     borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md - 2,
+    paddingVertical: spacing.sm + 4,
     fontSize: 15,
   },
   error: { fontSize: 12 },

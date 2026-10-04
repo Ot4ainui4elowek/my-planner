@@ -1,3 +1,4 @@
+import { ThemeColors } from '../theme/colors';
 import { TaskPriority } from '../types/task';
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {
@@ -13,3 +14,7 @@ export const PRIORITY_RANK: Record<TaskPriority, number> = {
   medium: 1,
   low: 2,
 };
+
+export function priorityColor(level: TaskPriority, colors: ThemeColors): string {
+  return level === 'high' ? colors.danger : level === 'medium' ? colors.warning : colors.success;
+}
