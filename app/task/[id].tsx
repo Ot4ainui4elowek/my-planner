@@ -9,6 +9,7 @@ import { useTheme } from '../../src/context/ThemeContext';
 import { useTasks } from '../../src/hooks/useTasks';
 import { radius, spacing } from '../../src/theme/spacing';
 import { TaskRouteParams } from '../../src/types/navigation';
+import { formatIsoDate } from '../../src/utils/date';
 import { isOverdue } from '../../src/utils/task';
 
 export default function TaskDetailsScreen() {
@@ -66,7 +67,7 @@ export default function TaskDetailsScreen() {
           <View style={sheet.row}>
             <Ionicons name="alarm-outline" size={18} color={isOverdue(task) ? colors.danger : colors.textMuted} />
             <Text style={[sheet.rowText, { color: isOverdue(task) ? colors.danger : colors.textMuted }]}>
-              Срок: {task.dueDate}
+              Срок: {formatIsoDate(task.dueDate)}
               {isOverdue(task) ? ' (просрочена)' : ''}
             </Text>
           </View>

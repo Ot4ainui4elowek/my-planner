@@ -5,9 +5,9 @@ import { PRIORITY_LABELS, PRIORITY_ORDER, priorityColor } from '../../constants/
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
 import { CreateTaskInput, TaskPriority } from '../../types/task';
-import { isValidDueDate } from '../../utils/task';
 import { AppButton } from '../ui/AppButton';
 import { AppInput } from '../ui/AppInput';
+import { DateField } from '../ui/DateField';
 
 interface TaskFormInputs {
   initialValues?: CreateTaskInput;
@@ -23,25 +23,21 @@ export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, on
   const [title, setTitle] = useState(initialValues.title);
   const [subject, setSubject] = useState(initialValues.subject);
   const [priority, setPriority] = useState<TaskPriority>(initialValues.priority);
-  const [dueDate, setDueDate] = useState(initialValues.dueDate ?? '');
+  const [dueDate, setDueDate] = useState<string | undefined>(initialValues.dueDate);
   const [titleError, setTitleError] = useState('');
   const [subjectError, setSubjectError] = useState('');
-  const [dueDateError, setDueDateError] = useState('');
 
   const announce = (patch: Partial<CreateTaskInput>) => {
-    onValuesChange?.({ title, subject, priority, dueDate: dueDate || undefined, ...patch });
+    onValuesChange?.({ title, subject, priority, dueDate, ...patch });
   };
 
   const submit = () => {
     const cleanTitle = title.trim();
     const cleanSubject = subject.trim();
-    const cleanDueDate = dueDate.trim();
-    const isDueDateBad = cleanDueDate !== '' && !isValidDueDate(cleanDueDate);
     setTitleError(cleanTitle ? '' : 'Введите название задачи');
     setSubjectError(cleanSubject ? '' : 'Введите предмет');
-    setDueDateError(isDueDateBad ? 'Формат даты: ГГГГ-ММ-ДД' : '');
-    if (!cleanTitle || !cleanSubject || isDueDateBad) return;
-    onSave({ title: cleanTitle, subject: cleanSubject, priority, dueDate: cleanDueDate || undefined });
+    if (!cleanTitle || !cleanSubject) return;
+    onSave({ title: cleanTitle, subject: cleanSubject, priority, dueDate });
   };
 
   return (
@@ -66,15 +62,12 @@ export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, on
           announce({ subject: text });
         }}
       />
-      <AppInput
+      <DateField
         label="Срок (необязательно)"
-        placeholder="ГГГГ-ММ-ДД"
         value={dueDate}
-        errorText={dueDateError}
-        autoCapitalize="none"
-        onChangeText={(text) => {
-          setDueDate(text);
-          announce({ dueDate: text || undefined });
+        onChange={(next) => {
+          setDueDate(next);
+          announce({ dueDate: next });
         }}
       />
       <Text style={[sheet.groupLabel, { color: colors.textMuted }]}>Приоритет</Text>
