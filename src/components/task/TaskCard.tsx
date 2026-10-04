@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
-  FadeInDown,
-  FadeOutLeft,
   interpolate,
   interpolateColor,
-  LinearTransition,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
@@ -71,12 +68,7 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
   };
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(300)}
-      exiting={FadeOutLeft.duration(250)}
-      layout={LinearTransition.duration(250)}
-      style={sheet.slot}
-    >
+    <View>
       <Animated.View style={[sheet.card, surfaceStyle]}>
         <View style={sheet.topRow}>
           <Animated.View style={[sheet.marker, markerStyle]}>
@@ -116,12 +108,11 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
           </View>
         </Animated.View>
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }
 
 const sheet = StyleSheet.create({
-  slot: { marginBottom: spacing.sm + 2 },
   card: { borderRadius: radius.md, padding: spacing.sm + 4 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   marker: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },

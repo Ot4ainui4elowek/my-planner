@@ -6,6 +6,7 @@ export interface TasksContextShape {
   createTask: (input: CreateTaskInput) => void;
   updateTask: (id: string, input: UpdateTaskInput) => void;
   removeTask: (id: string) => void;
+  restoreTask: (task: Task) => void;
   toggleTaskStatus: (id: string) => void;
   getTaskById: (id: string) => Task | undefined;
 }
@@ -70,6 +71,10 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     setTasks((existing) => existing.filter((entry) => entry.id !== id));
   }, []);
 
+  const restoreTask = useCallback((task: Task) => {
+    setTasks((existing) => (existing.some((entry) => entry.id === task.id) ? existing : [task, ...existing]));
+  }, []);
+
   const toggleTaskStatus = useCallback((id: string) => {
     setTasks((existing) =>
       existing.map((entry) =>
@@ -81,8 +86,8 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const getTaskById = useCallback((id: string) => tasks.find((entry) => entry.id === id), [tasks]);
 
   const exposed = useMemo(
-    () => ({ tasks, createTask, updateTask, removeTask, toggleTaskStatus, getTaskById }),
-    [tasks, createTask, updateTask, removeTask, toggleTaskStatus, getTaskById],
+    () => ({ tasks, createTask, updateTask, removeTask, restoreTask, toggleTaskStatus, getTaskById }),
+    [tasks, createTask, updateTask, removeTask, restoreTask, toggleTaskStatus, getTaskById],
   );
 
   return <TasksContext.Provider value={exposed}>{children}</TasksContext.Provider>;

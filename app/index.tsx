@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ProgressSummary } from '../src/components/task/ProgressSummary';
-import { TaskCard } from '../src/components/task/TaskCard';
+import { SwipeableTaskCard } from '../src/components/task/SwipeableTaskCard';
 import { AppButton } from '../src/components/ui/AppButton';
 import { EmptyState } from '../src/components/ui/EmptyState';
 import { Screen } from '../src/components/ui/Screen';
 import { useTheme } from '../src/context/ThemeContext';
 import { useTasks } from '../src/hooks/useTasks';
 import { radius, spacing } from '../src/theme/spacing';
-import { StatusFilter } from '../src/types/task';
+import { StatusFilter, Task } from '../src/types/task';
 import { countTasks, filterByStatus, filterTasks, sortByPriority } from '../src/utils/task';
+
+const UNDO_WINDOW_MS = 5000;
 
 const FILTER_OPTIONS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'Все' },
@@ -20,7 +23,7 @@ const FILTER_OPTIONS: { key: StatusFilter; label: string }[] = [
 
 export default function TaskListScreen() {
   const { colors } = useTheme();
-  const { tasks, toggleTaskStatus, removeTask } = useTasks();
+  const { tasks, toggleTaskStatus, removeTask, restoreTask } = useTasks();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchText, setSearchText] = useState('');
 
@@ -31,6 +34,35 @@ export default function TaskListScreen() {
   );
   const isSearching = searchText.trim() !== '';
 
+  const [removedTask, setRemovedTask] = useState<Task | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+    },
+    [],
+  );
+
+  const handleDelete = useCallback(
+    (id: string) => {
+      const target = tasks.find((entry) => entry.id === id);
+      if (!target) return;
+      removeTask(id);
+      setRemovedTask(target);
+      if (undoTimer.current) clearTimeout(undoTimer.current);
+      undoTimer.current = setTimeout(() => setRemovedTask(null), UNDO_WINDOW_MS);
+    },
+    [tasks, removeTask],
+  );
+
+  const handleUndo = () => {
+    if (!removedTask) return;
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    restoreTask(removedTask);
+    setRemovedTask(null);
+  };
+
   return (
     <Screen>
       <FlatList
@@ -39,12 +71,12 @@ export default function TaskListScreen() {
         contentContainerStyle={sheet.list}
         keyboardShouldPersistTaps="handled"
         renderItem={({ item: task }) => (
-          <TaskCard
+          <SwipeableTaskCard
             task={task}
             onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
             onEdit={(id) => router.push({ pathname: '/task/edit/[id]', params: { id } })}
             onToggle={toggleTaskStatus}
-            onDelete={removeTask}
+            onDelete={handleDelete}
           />
         )}
         ListHeaderComponent={
@@ -94,6 +126,20 @@ export default function TaskListScreen() {
           />
         }
       />
+      {removedTask && (
+        <Animated.View
+          entering={FadeInDown}
+          exiting={FadeOutDown}
+          style={[sheet.undoBar, { backgroundColor: colors.text }]}
+        >
+          <Text style={[sheet.undoText, { color: colors.background }]} numberOfLines={1}>
+            Удалено: {removedTask.title}
+          </Text>
+          <Pressable onPress={handleUndo}>
+            <Text style={[sheet.undoAction, { color: colors.primary }]}>Отменить</Text>
+          </Pressable>
+        </Animated.View>
+      )}
     </Screen>
   );
 }
@@ -111,6 +157,21 @@ const sheet = StyleSheet.create({
     paddingVertical: spacing.sm,
     fontSize: 15,
   },
+  undoBar: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    borderRadius: radius.sm + 2,
+    paddingVertical: spacing.sm + 4,
+    paddingHorizontal: spacing.md,
+  },
+  undoText: { flex: 1, fontSize: 14 },
+  undoAction: { fontSize: 14, fontWeight: '700' },
   filters: { flexDirection: 'row', gap: spacing.sm },
   filter: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm },
 });
