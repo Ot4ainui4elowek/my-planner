@@ -1,7 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { palette } from '../theme/palette';
 import { Task, TaskPriority } from '../types/task';
-import { PRIORITY_LABELS } from './TaskCard';
+import { PRIORITY_COLORS, PRIORITY_LABELS } from './TaskCard';
 
 export type TaskDraft = Pick<Task, 'title' | 'subject' | 'priority'>;
 
@@ -33,9 +35,11 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
 
   return (
     <View style={sheet.form}>
+      <Text style={sheet.heading}>Новая задача</Text>
       <TextInput
         style={[sheet.input, !!titleError && sheet.inputError]}
         placeholder="Название задачи"
+        placeholderTextColor={palette.textMuted}
         value={title}
         onChangeText={setTitle}
       />
@@ -43,24 +47,31 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
       <TextInput
         style={[sheet.input, !!subjectError && sheet.inputError]}
         placeholder="Предмет"
+        placeholderTextColor={palette.textMuted}
         value={subject}
         onChangeText={setSubject}
       />
       {!!subjectError && <Text style={sheet.error}>{subjectError}</Text>}
       <View style={sheet.priorities}>
-        {PRIORITIES.map((level) => (
-          <Pressable
-            key={level}
-            style={[sheet.chip, priority === level && sheet.chipActive]}
-            onPress={() => setPriority(level)}
-          >
-            <Text style={[sheet.chipText, priority === level && sheet.chipTextActive]}>
-              {PRIORITY_LABELS[level]}
-            </Text>
-          </Pressable>
-        ))}
+        {PRIORITIES.map((level) => {
+          const isSelected = priority === level;
+          return (
+            <Pressable
+              key={level}
+              style={[
+                sheet.chip,
+                isSelected && { backgroundColor: PRIORITY_COLORS[level], borderColor: PRIORITY_COLORS[level] },
+              ]}
+              onPress={() => setPriority(level)}
+            >
+              <Ionicons name="flag" size={14} color={isSelected ? palette.onPrimary : PRIORITY_COLORS[level]} />
+              <Text style={[sheet.chipText, isSelected && sheet.chipTextActive]}>{PRIORITY_LABELS[level]}</Text>
+            </Pressable>
+          );
+        })}
       </View>
       <Pressable style={sheet.submit} onPress={handleSubmit}>
+        <Ionicons name="add" size={20} color={palette.onPrimary} />
         <Text style={sheet.submitText}>Добавить</Text>
       </Pressable>
     </View>
@@ -68,29 +79,50 @@ export function TaskForm({ onSubmit }: TaskFormInputs) {
 }
 
 const sheet = StyleSheet.create({
-  form: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
-  input: {
+  form: {
+    backgroundColor: palette.card,
+    borderRadius: 20,
+    padding: 16,
+    marginBottom: 16,
+    gap: 10,
     borderWidth: 1,
-    borderColor: '#d0d0d8',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 15,
+    borderColor: palette.border,
   },
-  inputError: { borderColor: '#d64545' },
-  error: { color: '#d64545', fontSize: 12 },
+  heading: { fontSize: 18, fontWeight: '700', color: palette.text },
+  input: {
+    backgroundColor: palette.background,
+    borderWidth: 1,
+    borderColor: palette.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 15,
+    color: palette.text,
+  },
+  inputError: { borderColor: palette.danger },
+  error: { color: palette.danger, fontSize: 12 },
   priorities: { flexDirection: 'row', gap: 8 },
   chip: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 10,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#d0d0d8',
+    borderColor: palette.border,
   },
-  chipActive: { backgroundColor: '#3b5bdb', borderColor: '#3b5bdb' },
-  chipText: { color: '#1b1b1f', fontSize: 13 },
-  chipTextActive: { color: '#fff', fontWeight: '600' },
-  submit: { backgroundColor: '#3b5bdb', borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
-  submitText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  chipText: { color: palette.text, fontSize: 13 },
+  chipTextActive: { color: palette.onPrimary, fontWeight: '600' },
+  submit: {
+    flexDirection: 'row',
+    gap: 6,
+    backgroundColor: palette.primary,
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitText: { color: palette.onPrimary, fontWeight: '600', fontSize: 15 },
 });

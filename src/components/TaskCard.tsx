@@ -1,4 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { palette } from '../theme/palette';
 import { Task, TaskPriority } from '../types/task';
 
 export const PRIORITY_LABELS: Record<TaskPriority, string> = {
@@ -7,10 +9,10 @@ export const PRIORITY_LABELS: Record<TaskPriority, string> = {
   high: 'Высокий',
 };
 
-const PRIORITY_COLORS: Record<TaskPriority, string> = {
-  low: '#2e9e5b',
-  medium: '#e0a100',
-  high: '#d64545',
+export const PRIORITY_COLORS: Record<TaskPriority, string> = {
+  low: palette.success,
+  medium: palette.warning,
+  high: palette.danger,
 };
 
 interface TaskCardInputs {
@@ -20,26 +22,37 @@ interface TaskCardInputs {
 }
 
 export function TaskCard({ task, onToggle, onDelete }: TaskCardInputs) {
+  const accent = PRIORITY_COLORS[task.priority];
+
   return (
     <View style={[sheet.card, task.isCompleted && sheet.cardDone]}>
+      <View style={[sheet.stripe, { backgroundColor: accent }]} />
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: task.isCompleted }}
+        hitSlop={8}
+        onPress={() => onToggle(task.id)}
+        style={[sheet.checkbox, task.isCompleted && sheet.checkboxDone]}
+      >
+        {task.isCompleted && <Ionicons name="checkmark" size={16} color={palette.onPrimary} />}
+      </Pressable>
       <View style={sheet.info}>
         <Text style={[sheet.title, task.isCompleted && sheet.titleDone]}>{task.title}</Text>
-        <Text style={sheet.subject}>{task.subject}</Text>
         <View style={sheet.meta}>
-          <View style={[sheet.badge, { backgroundColor: PRIORITY_COLORS[task.priority] }]}>
-            <Text style={sheet.badgeText}>{PRIORITY_LABELS[task.priority]}</Text>
+          <View style={sheet.metaItem}>
+            <Ionicons name="book-outline" size={14} color={palette.textMuted} />
+            <Text style={sheet.metaText}>{task.subject}</Text>
           </View>
-          <Text style={sheet.status}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
+          <View style={sheet.metaItem}>
+            <Ionicons name="flag" size={14} color={accent} />
+            <Text style={[sheet.metaText, { color: accent }]}>{PRIORITY_LABELS[task.priority]}</Text>
+          </View>
         </View>
+        <Text style={sheet.status}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
       </View>
-      <View style={sheet.actions}>
-        <Pressable style={[sheet.btn, sheet.toggleBtn]} onPress={() => onToggle(task.id)}>
-          <Text style={sheet.btnText}>{task.isCompleted ? 'Вернуть' : 'Готово'}</Text>
-        </Pressable>
-        <Pressable style={[sheet.btn, sheet.deleteBtn]} onPress={() => onDelete(task.id)}>
-          <Text style={sheet.btnText}>Удалить</Text>
-        </Pressable>
-      </View>
+      <Pressable accessibilityLabel="Удалить задачу" hitSlop={8} onPress={() => onDelete(task.id)} style={sheet.trash}>
+        <Ionicons name="trash-outline" size={20} color={palette.danger} />
+      </Pressable>
     </View>
   );
 }
@@ -47,29 +60,36 @@ export function TaskCard({ task, onToggle, onDelete }: TaskCardInputs) {
 const sheet = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 12,
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: palette.card,
+    borderRadius: 16,
+    paddingVertical: 14,
+    paddingRight: 12,
+    paddingLeft: 18,
     marginBottom: 10,
-    gap: 8,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: palette.border,
   },
-  cardDone: { opacity: 0.55 },
-  info: { flex: 1 },
-  title: { fontSize: 16, fontWeight: '600', color: '#1b1b1f' },
-  titleDone: { textDecorationLine: 'line-through' },
-  subject: { fontSize: 14, color: '#5c5c66', marginTop: 2 },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' },
-  badge: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  status: { fontSize: 12, color: '#5c5c66' },
-  actions: { justifyContent: 'center', gap: 6 },
-  btn: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, alignItems: 'center' },
-  toggleBtn: { backgroundColor: '#3b5bdb' },
-  deleteBtn: { backgroundColor: '#d64545' },
-  btnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  cardDone: { opacity: 0.6 },
+  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
+  checkbox: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxDone: { backgroundColor: palette.success, borderColor: palette.success },
+  info: { flex: 1, gap: 4 },
+  title: { fontSize: 16, fontWeight: '600', color: palette.text },
+  titleDone: { textDecorationLine: 'line-through', color: palette.textMuted },
+  meta: { flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
+  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaText: { fontSize: 13, color: palette.textMuted },
+  status: { fontSize: 12, color: palette.textMuted },
+  trash: { padding: 6 },
 });

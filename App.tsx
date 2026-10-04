@@ -1,9 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { TaskCard } from './src/components/TaskCard';
 import { TaskDraft, TaskForm } from './src/components/TaskForm';
+import { palette } from './src/theme/palette';
 import { Task } from './src/types/task';
 
 type Filter = 'all' | 'active' | 'completed';
@@ -38,7 +40,9 @@ export default function App() {
   };
 
   const toggleTask = (id: string) =>
-    setTasks((currentList) => currentList.map((entry) => (entry.id === id ? { ...entry, isCompleted: !entry.isCompleted } : entry)));
+    setTasks((currentList) =>
+      currentList.map((entry) => (entry.id === id ? { ...entry, isCompleted: !entry.isCompleted } : entry)),
+    );
 
   const deleteTask = (id: string) => setTasks((currentList) => currentList.filter((entry) => entry.id !== id));
 
@@ -49,50 +53,98 @@ export default function App() {
         <FlatList
           data={visibleTasks}
           keyExtractor={(taskEntry) => taskEntry.id}
-          renderItem={({ item: taskEntry }) => <TaskCard task={taskEntry} onToggle={toggleTask} onDelete={deleteTask} />}
+          renderItem={({ item: taskEntry }) => (
+            <TaskCard task={taskEntry} onToggle={toggleTask} onDelete={deleteTask} />
+          )}
           contentContainerStyle={sheet.list}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
-            <View>
+            <View style={sheet.header}>
               <Text style={sheet.heading}>Campus Planner</Text>
-              <Text style={sheet.stats}>
-                Всего: {tasks.length} · Выполнено: {completedCount}
-              </Text>
-              <Pressable style={sheet.addBtn} onPress={() => setFormVisible((v) => !v)}>
-                <Text style={sheet.addBtnText}>{isFormVisible ? 'Скрыть форму' : '+ Добавить задачу'}</Text>
-              </Pressable>
+              <Text style={sheet.subheading}>Учебные задачи на сегодня</Text>
+              <View style={sheet.statsRow}>
+                <View style={[sheet.statTile, { backgroundColor: palette.primarySoft }]}>
+                  <Text style={[sheet.statNumber, { color: palette.primary }]}>{tasks.length}</Text>
+                  <Text style={sheet.statCaption}>Всего</Text>
+                </View>
+                <View style={[sheet.statTile, { backgroundColor: palette.successSoft }]}>
+                  <Text style={[sheet.statNumber, { color: palette.success }]}>{completedCount}</Text>
+                  <Text style={sheet.statCaption}>Выполнено</Text>
+                </View>
+              </View>
               {isFormVisible && <TaskForm onSubmit={addTask} />}
               <View style={sheet.filters}>
-                {FILTERS.map((option) => (
-                  <Pressable
-                    key={option.key}
-                    style={[sheet.filter, filter === option.key && sheet.filterActive]}
-                    onPress={() => setFilter(option.key)}
-                  >
-                    <Text style={[sheet.filterText, filter === option.key && sheet.filterTextActive]}>{option.label}</Text>
-                  </Pressable>
-                ))}
+                {FILTERS.map((option) => {
+                  const isCurrent = filter === option.key;
+                  return (
+                    <Pressable
+                      key={option.key}
+                      style={[sheet.filter, isCurrent && sheet.filterActive]}
+                      onPress={() => setFilter(option.key)}
+                    >
+                      <Text style={[sheet.filterText, isCurrent && sheet.filterTextActive]}>{option.label}</Text>
+                    </Pressable>
+                  );
+                })}
               </View>
             </View>
           }
-          ListEmptyComponent={<Text style={sheet.empty}>Список пока пуст</Text>}
+          ListEmptyComponent={
+            <View style={sheet.emptyBox}>
+              <Ionicons name="clipboard-outline" size={44} color={palette.textMuted} />
+              <Text style={sheet.empty}>Список пока пуст</Text>
+            </View>
+          }
         />
+        <Pressable
+          accessibilityLabel={isFormVisible ? 'Закрыть форму' : 'Добавить задачу'}
+          style={sheet.fab}
+          onPress={() => setFormVisible((visible) => !visible)}
+        >
+          <Ionicons name={isFormVisible ? 'close' : 'add'} size={28} color={palette.onPrimary} />
+        </Pressable>
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
 
 const sheet = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f3f7' },
-  list: { padding: 16 },
-  heading: { fontSize: 26, fontWeight: '700', color: '#1b1b1f' },
-  stats: { fontSize: 14, color: '#5c5c66', marginTop: 4, marginBottom: 12 },
-  addBtn: { backgroundColor: '#3b5bdb', borderRadius: 10, paddingVertical: 12, alignItems: 'center', marginBottom: 12 },
-  addBtnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
-  filters: { flexDirection: 'row', gap: 8, marginBottom: 12 },
-  filter: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8, backgroundColor: '#e3e5ee' },
-  filterActive: { backgroundColor: '#1b1b1f' },
-  filterText: { fontSize: 13, color: '#1b1b1f' },
-  filterTextActive: { color: '#fff', fontWeight: '600' },
-  empty: { textAlign: 'center', color: '#8a8a94', marginTop: 32, fontSize: 15 },
+  container: { flex: 1, backgroundColor: palette.background },
+  list: { padding: 20, paddingBottom: 110 },
+  header: { marginBottom: 4 },
+  heading: { fontSize: 30, fontWeight: '800', color: palette.text },
+  subheading: { fontSize: 15, color: palette.textMuted, marginTop: 2, marginBottom: 16 },
+  statsRow: { flexDirection: 'row', gap: 12, marginBottom: 18 },
+  statTile: { flex: 1, borderRadius: 16, padding: 14 },
+  statNumber: { fontSize: 28, fontWeight: '800' },
+  statCaption: { fontSize: 13, color: palette.textMuted, marginTop: 2 },
+  filters: {
+    flexDirection: 'row',
+    backgroundColor: palette.border,
+    borderRadius: 14,
+    padding: 4,
+    marginBottom: 14,
+  },
+  filter: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 11 },
+  filterActive: { backgroundColor: palette.card },
+  filterText: { fontSize: 13, color: palette.textMuted },
+  filterTextActive: { color: palette.primary, fontWeight: '700' },
+  emptyBox: { alignItems: 'center', gap: 8, marginTop: 40 },
+  empty: { color: palette.textMuted, fontSize: 15 },
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 24,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: palette.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
+    shadowColor: palette.primary,
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+  },
 });
