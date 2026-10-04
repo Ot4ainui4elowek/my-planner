@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ProgressSummary } from '../src/components/task/ProgressSummary';
 import { TaskCard } from '../src/components/task/TaskCard';
 import { AppButton } from '../src/components/ui/AppButton';
 import { EmptyState } from '../src/components/ui/EmptyState';
@@ -41,6 +42,7 @@ export default function TaskListScreen() {
           <TaskCard
             task={task}
             onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
+            onEdit={(id) => router.push({ pathname: '/task/edit/[id]', params: { id } })}
             onToggle={toggleTaskStatus}
             onDelete={removeTask}
           />
@@ -50,6 +52,7 @@ export default function TaskListScreen() {
             <Text style={[sheet.stats, { color: colors.textMuted }]}>
               Всего: {counts.total} · Активных: {counts.active} · Выполнено: {counts.completed}
             </Text>
+            <ProgressSummary counts={counts} />
             <View style={sheet.topButtons}>
               <View style={sheet.grow}>
                 <AppButton label="+ Добавить задачу" onPress={() => router.push('/task/new')} />

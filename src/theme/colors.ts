@@ -3,6 +3,7 @@ export type ThemeName = 'light' | 'dark';
 export interface ThemeColors {
   background: string;
   card: string;
+  doneSurface: string;
   text: string;
   textMuted: string;
   border: string;
@@ -16,6 +17,7 @@ export interface ThemeColors {
 export const lightColors: ThemeColors = {
   background: '#f2f3f7',
   card: '#ffffff',
+  doneSurface: '#e3f5ea',
   text: '#1b1b1f',
   textMuted: '#5c5c66',
   border: '#d0d0d8',
@@ -29,6 +31,7 @@ export const lightColors: ThemeColors = {
 export const darkColors: ThemeColors = {
   background: '#121317',
   card: '#1e2027',
+  doneSurface: '#1c2e24',
   text: '#f1f1f4',
   textMuted: '#a0a0ac',
   border: '#3a3d48',
