@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet } from 'react-native';
-import { TaskForm } from '../../src/components/TaskForm';
-import { useTasks } from '../../src/context/TasksContext';
+import { Alert } from 'react-native';
+import { TaskForm } from '../../src/components/task/TaskForm';
+import { Screen } from '../../src/components/ui/Screen';
+import { useTasks } from '../../src/hooks/useTasks';
 import { clearDraft, loadDraft, saveDraft } from '../../src/storage/storage';
-import { TaskDraft } from '../../src/types/task';
+import { CreateTaskInput } from '../../src/types/task';
 
 export default function CreateTaskScreen() {
-  const { addTask } = useTasks();
-  const [restoredDraft, setRestoredDraft] = useState<TaskDraft | undefined>();
+  const { createTask } = useTasks();
+  const [restoredValues, setRestoredValues] = useState<CreateTaskInput | undefined>();
   const [isReady, setReady] = useState(false);
   const wasSaved = useRef(false);
 
@@ -33,7 +34,7 @@ export default function CreateTaskScreen() {
         {
           text: 'Восстановить',
           onPress: () => {
-            setRestoredDraft(found);
+            setRestoredValues(found);
             setReady(true);
           },
         },
@@ -44,29 +45,25 @@ export default function CreateTaskScreen() {
     };
   }, []);
 
-  const handleSave = async (draft: TaskDraft) => {
+  const handleSave = async (input: CreateTaskInput) => {
     wasSaved.current = true;
-    addTask(draft);
+    createTask(input);
     await clearDraft();
     router.back();
   };
 
-  if (!isReady) return null;
+  if (!isReady) return <Screen>{null}</Screen>;
 
   return (
-    <ScrollView contentContainerStyle={sheet.content} keyboardShouldPersistTaps="handled">
+    <Screen scrollable>
       <TaskForm
-        initialDraft={restoredDraft}
+        initialValues={restoredValues}
         submitLabel="Добавить"
         onSave={handleSave}
-        onDraftChange={(draft) => {
-          if (!wasSaved.current) void saveDraft(draft);
+        onValuesChange={(input) => {
+          if (!wasSaved.current) void saveDraft(input);
         }}
       />
-    </ScrollView>
+    </Screen>
   );
 }
-
-const sheet = StyleSheet.create({
-  content: { padding: 16 },
-});

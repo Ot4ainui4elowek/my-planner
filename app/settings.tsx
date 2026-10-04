@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { Screen } from '../src/components/ui/Screen';
 import { useTheme } from '../src/context/ThemeContext';
+import { radius, spacing } from '../src/theme/spacing';
 import { ThemeName } from '../src/theme/colors';
 
 const THEME_OPTIONS: { key: ThemeName; label: string }[] = [
@@ -11,7 +13,7 @@ export default function SettingsScreen() {
   const { colors, themeName, selectTheme } = useTheme();
 
   return (
-    <View style={sheet.screen}>
+    <Screen scrollable>
       <Text style={[sheet.heading, { color: colors.text }]}>Тема оформления</Text>
       {THEME_OPTIONS.map((option) => {
         const isCurrent = option.key === themeName;
@@ -29,20 +31,19 @@ export default function SettingsScreen() {
           </Pressable>
         );
       })}
-    </View>
+    </Screen>
   );
 }
 
 const sheet = StyleSheet.create({
-  screen: { padding: 16, gap: 10 },
-  heading: { fontSize: 18, fontWeight: '700', marginBottom: 4 },
+  heading: { fontSize: 18, fontWeight: '700', marginBottom: spacing.xs },
   option: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 2,
-    borderRadius: 10,
-    padding: 14,
+    borderRadius: radius.sm + 2,
+    padding: spacing.md - 2,
   },
   optionText: { fontSize: 16 },
 });

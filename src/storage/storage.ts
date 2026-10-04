@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ThemeName } from '../theme/colors';
-import { TaskDraft } from '../types/task';
+import { CreateTaskInput } from '../types/task';
 
 export const THEME_STORAGE_KEY = '@campus-planner/theme';
 export const DRAFT_STORAGE_KEY = '@campus-planner/task-draft';
@@ -22,16 +22,16 @@ export async function saveTheme(themeName: ThemeName): Promise<void> {
   }
 }
 
-export async function loadDraft(): Promise<TaskDraft | null> {
+export async function loadDraft(): Promise<CreateTaskInput | null> {
   try {
     const serialized = await AsyncStorage.getItem(DRAFT_STORAGE_KEY);
-    return serialized ? (JSON.parse(serialized) as TaskDraft) : null;
+    return serialized ? (JSON.parse(serialized) as CreateTaskInput) : null;
   } catch {
     return null;
   }
 }
 
-export async function saveDraft(draft: TaskDraft): Promise<void> {
+export async function saveDraft(draft: CreateTaskInput): Promise<void> {
   try {
     await AsyncStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
   } catch {
