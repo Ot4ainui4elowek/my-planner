@@ -5,13 +5,13 @@ import { PRIORITY_LABELS } from './TaskCard';
 
 export type TaskDraft = Pick<Task, 'title' | 'subject' | 'priority'>;
 
-interface Props {
+interface TaskFormInputs {
   onSubmit: (draft: TaskDraft) => void;
 }
 
 const PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
 
-export function TaskForm({ onSubmit }: Props) {
+export function TaskForm({ onSubmit }: TaskFormInputs) {
   const [title, setTitle] = useState('');
   const [subject, setSubject] = useState('');
   const [priority, setPriority] = useState<TaskPriority>('medium');
@@ -32,42 +32,42 @@ export function TaskForm({ onSubmit }: Props) {
   };
 
   return (
-    <View style={styles.form}>
+    <View style={sheet.form}>
       <TextInput
-        style={[styles.input, !!titleError && styles.inputError]}
+        style={[sheet.input, !!titleError && sheet.inputError]}
         placeholder="Название задачи"
         value={title}
         onChangeText={setTitle}
       />
-      {!!titleError && <Text style={styles.error}>{titleError}</Text>}
+      {!!titleError && <Text style={sheet.error}>{titleError}</Text>}
       <TextInput
-        style={[styles.input, !!subjectError && styles.inputError]}
+        style={[sheet.input, !!subjectError && sheet.inputError]}
         placeholder="Предмет"
         value={subject}
         onChangeText={setSubject}
       />
-      {!!subjectError && <Text style={styles.error}>{subjectError}</Text>}
-      <View style={styles.priorities}>
-        {PRIORITIES.map((p) => (
+      {!!subjectError && <Text style={sheet.error}>{subjectError}</Text>}
+      <View style={sheet.priorities}>
+        {PRIORITIES.map((level) => (
           <Pressable
-            key={p}
-            style={[styles.chip, priority === p && styles.chipActive]}
-            onPress={() => setPriority(p)}
+            key={level}
+            style={[sheet.chip, priority === level && sheet.chipActive]}
+            onPress={() => setPriority(level)}
           >
-            <Text style={[styles.chipText, priority === p && styles.chipTextActive]}>
-              {PRIORITY_LABELS[p]}
+            <Text style={[sheet.chipText, priority === level && sheet.chipTextActive]}>
+              {PRIORITY_LABELS[level]}
             </Text>
           </Pressable>
         ))}
       </View>
-      <Pressable style={styles.submit} onPress={handleSubmit}>
-        <Text style={styles.submitText}>Добавить</Text>
+      <Pressable style={sheet.submit} onPress={handleSubmit}>
+        <Text style={sheet.submitText}>Добавить</Text>
       </Pressable>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   form: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
   input: {
     borderWidth: 1,

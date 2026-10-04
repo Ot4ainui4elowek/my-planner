@@ -33,56 +33,56 @@ export default function App() {
 
   const addTask = (draft: TaskDraft) => {
     const task: Task = { id: String(Date.now()), ...draft, isCompleted: false };
-    setTasks((prev) => [task, ...prev]);
+    setTasks((currentList) => [task, ...currentList]);
     setFormVisible(false);
   };
 
   const toggleTask = (id: string) =>
-    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, isCompleted: !t.isCompleted } : t)));
+    setTasks((currentList) => currentList.map((entry) => (entry.id === id ? { ...entry, isCompleted: !entry.isCompleted } : entry)));
 
-  const deleteTask = (id: string) => setTasks((prev) => prev.filter((t) => t.id !== id));
+  const deleteTask = (id: string) => setTasks((currentList) => currentList.filter((entry) => entry.id !== id));
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={sheet.container}>
         <StatusBar style="dark" />
         <FlatList
           data={visibleTasks}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <TaskCard task={item} onToggle={toggleTask} onDelete={deleteTask} />}
-          contentContainerStyle={styles.list}
+          keyExtractor={(taskEntry) => taskEntry.id}
+          renderItem={({ item: taskEntry }) => <TaskCard task={taskEntry} onToggle={toggleTask} onDelete={deleteTask} />}
+          contentContainerStyle={sheet.list}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View>
-              <Text style={styles.heading}>Campus Planner</Text>
-              <Text style={styles.stats}>
+              <Text style={sheet.heading}>Campus Planner</Text>
+              <Text style={sheet.stats}>
                 Всего: {tasks.length} · Выполнено: {completedCount}
               </Text>
-              <Pressable style={styles.addBtn} onPress={() => setFormVisible((v) => !v)}>
-                <Text style={styles.addBtnText}>{isFormVisible ? 'Скрыть форму' : '+ Добавить задачу'}</Text>
+              <Pressable style={sheet.addBtn} onPress={() => setFormVisible((v) => !v)}>
+                <Text style={sheet.addBtnText}>{isFormVisible ? 'Скрыть форму' : '+ Добавить задачу'}</Text>
               </Pressable>
               {isFormVisible && <TaskForm onSubmit={addTask} />}
-              <View style={styles.filters}>
-                {FILTERS.map((f) => (
+              <View style={sheet.filters}>
+                {FILTERS.map((option) => (
                   <Pressable
-                    key={f.key}
-                    style={[styles.filter, filter === f.key && styles.filterActive]}
-                    onPress={() => setFilter(f.key)}
+                    key={option.key}
+                    style={[sheet.filter, filter === option.key && sheet.filterActive]}
+                    onPress={() => setFilter(option.key)}
                   >
-                    <Text style={[styles.filterText, filter === f.key && styles.filterTextActive]}>{f.label}</Text>
+                    <Text style={[sheet.filterText, filter === option.key && sheet.filterTextActive]}>{option.label}</Text>
                   </Pressable>
                 ))}
               </View>
             </View>
           }
-          ListEmptyComponent={<Text style={styles.empty}>Список пока пуст</Text>}
+          ListEmptyComponent={<Text style={sheet.empty}>Список пока пуст</Text>}
         />
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f2f3f7' },
   list: { padding: 16 },
   heading: { fontSize: 26, fontWeight: '700', color: '#1b1b1f' },

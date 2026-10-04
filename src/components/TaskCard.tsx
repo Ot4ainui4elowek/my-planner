@@ -13,38 +13,38 @@ const PRIORITY_COLORS: Record<TaskPriority, string> = {
   high: '#d64545',
 };
 
-interface Props {
+interface TaskCardInputs {
   task: Task;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
 }
 
-export function TaskCard({ task, onToggle, onDelete }: Props) {
+export function TaskCard({ task, onToggle, onDelete }: TaskCardInputs) {
   return (
-    <View style={[styles.card, task.isCompleted && styles.cardDone]}>
-      <View style={styles.info}>
-        <Text style={[styles.title, task.isCompleted && styles.titleDone]}>{task.title}</Text>
-        <Text style={styles.subject}>{task.subject}</Text>
-        <View style={styles.meta}>
-          <View style={[styles.badge, { backgroundColor: PRIORITY_COLORS[task.priority] }]}>
-            <Text style={styles.badgeText}>{PRIORITY_LABELS[task.priority]}</Text>
+    <View style={[sheet.card, task.isCompleted && sheet.cardDone]}>
+      <View style={sheet.info}>
+        <Text style={[sheet.title, task.isCompleted && sheet.titleDone]}>{task.title}</Text>
+        <Text style={sheet.subject}>{task.subject}</Text>
+        <View style={sheet.meta}>
+          <View style={[sheet.badge, { backgroundColor: PRIORITY_COLORS[task.priority] }]}>
+            <Text style={sheet.badgeText}>{PRIORITY_LABELS[task.priority]}</Text>
           </View>
-          <Text style={styles.status}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
+          <Text style={sheet.status}>{task.isCompleted ? 'Выполнено' : 'Активна'}</Text>
         </View>
       </View>
-      <View style={styles.actions}>
-        <Pressable style={[styles.btn, styles.toggleBtn]} onPress={() => onToggle(task.id)}>
-          <Text style={styles.btnText}>{task.isCompleted ? 'Вернуть' : 'Готово'}</Text>
+      <View style={sheet.actions}>
+        <Pressable style={[sheet.btn, sheet.toggleBtn]} onPress={() => onToggle(task.id)}>
+          <Text style={sheet.btnText}>{task.isCompleted ? 'Вернуть' : 'Готово'}</Text>
         </Pressable>
-        <Pressable style={[styles.btn, styles.deleteBtn]} onPress={() => onDelete(task.id)}>
-          <Text style={styles.btnText}>Удалить</Text>
+        <Pressable style={[sheet.btn, sheet.deleteBtn]} onPress={() => onDelete(task.id)}>
+          <Text style={sheet.btnText}>Удалить</Text>
         </Pressable>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const sheet = StyleSheet.create({
   card: {
     flexDirection: 'row',
     backgroundColor: '#fff',
