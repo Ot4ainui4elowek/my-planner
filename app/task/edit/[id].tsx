@@ -1,0 +1,47 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { TaskForm } from '../../../src/components/TaskForm';
+import { useTasks } from '../../../src/context/TasksContext';
+import { useTheme } from '../../../src/context/ThemeContext';
+import { TaskDraft } from '../../../src/types/task';
+
+export default function EditTaskScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { colors } = useTheme();
+  const { getTaskById, updateTask } = useTasks();
+  const task = id ? getTaskById(id) : undefined;
+
+  if (!task) {
+    return (
+      <View style={sheet.centered}>
+        <Text style={[sheet.missing, { color: colors.text }]}>Задача не найдена</Text>
+        <Pressable style={[sheet.btn, { backgroundColor: colors.primary }]} onPress={() => router.replace('/')}>
+          <Text style={[sheet.btnText, { color: colors.onPrimary }]}>К списку задач</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const handleSave = (draft: TaskDraft) => {
+    updateTask(task.id, draft);
+    router.back();
+  };
+
+  return (
+    <ScrollView contentContainerStyle={sheet.content} keyboardShouldPersistTaps="handled">
+      <TaskForm
+        initialDraft={{ title: task.title, subject: task.subject, priority: task.priority }}
+        submitLabel="Сохранить"
+        onSave={handleSave}
+      />
+    </ScrollView>
+  );
+}
+
+const sheet = StyleSheet.create({
+  content: { padding: 16 },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 },
+  missing: { fontSize: 18, fontWeight: '600' },
+  btn: { borderRadius: 10, paddingVertical: 12, paddingHorizontal: 20, alignItems: 'center' },
+  btnText: { fontWeight: '600', fontSize: 15 },
+});

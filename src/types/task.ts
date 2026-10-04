@@ -7,3 +7,5 @@ export interface Task {
   priority: TaskPriority;
   isCompleted: boolean;
 }
+
+export type TaskDraft = Pick<Task, 'title' | 'subject' | 'priority'>;

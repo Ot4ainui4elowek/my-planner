@@ -1,96 +1,104 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Task, TaskPriority } from '../types/task';
-import { PRIORITY_LABELS } from './TaskCard';
-
-export type TaskDraft = Pick<Task, 'title' | 'subject' | 'priority'>;
+import { useTheme } from '../context/ThemeContext';
+import { TaskDraft, TaskPriority } from '../types/task';
+import { PRIORITY_LABELS, PRIORITY_ORDER } from './priority';
 
 interface TaskFormInputs {
-  onSubmit: (draft: TaskDraft) => void;
+  initialDraft?: TaskDraft;
+  submitLabel: string;
+  onSave: (draft: TaskDraft) => void;
+  onDraftChange?: (draft: TaskDraft) => void;
 }
 
-const PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
+const EMPTY_DRAFT: TaskDraft = { title: '', subject: '', priority: 'medium' };
 
-export function TaskForm({ onSubmit }: TaskFormInputs) {
-  const [title, setTitle] = useState('');
-  const [subject, setSubject] = useState('');
-  const [priority, setPriority] = useState<TaskPriority>('medium');
+export function TaskForm({ initialDraft = EMPTY_DRAFT, submitLabel, onSave, onDraftChange }: TaskFormInputs) {
+  const { colors } = useTheme();
+  const [title, setTitle] = useState(initialDraft.title);
+  const [subject, setSubject] = useState(initialDraft.subject);
+  const [priority, setPriority] = useState<TaskPriority>(initialDraft.priority);
   const [titleError, setTitleError] = useState('');
   const [subjectError, setSubjectError] = useState('');
 
-  const handleSubmit = () => {
+  const announceChange = (patch: Partial<TaskDraft>) => {
+    onDraftChange?.({ title, subject, priority, ...patch });
+  };
+
+  const submit = () => {
     const cleanTitle = title.trim();
     const cleanSubject = subject.trim();
     setTitleError(cleanTitle ? '' : 'Введите название задачи');
     setSubjectError(cleanSubject ? '' : 'Введите предмет');
     if (!cleanTitle || !cleanSubject) return;
-
-    onSubmit({ title: cleanTitle, subject: cleanSubject, priority });
-    setTitle('');
-    setSubject('');
-    setPriority('medium');
+    onSave({ title: cleanTitle, subject: cleanSubject, priority });
   };
+
+  const fieldLook = (hasError: boolean) => [
+    sheet.input,
+    { borderColor: hasError ? colors.danger : colors.border, color: colors.text, backgroundColor: colors.card },
+  ];
 
   return (
     <View style={sheet.form}>
       <TextInput
-        style={[sheet.input, !!titleError && sheet.inputError]}
+        style={fieldLook(!!titleError)}
         placeholder="Название задачи"
+        placeholderTextColor={colors.textMuted}
         value={title}
-        onChangeText={setTitle}
+        onChangeText={(text) => {
+          setTitle(text);
+          announceChange({ title: text });
+        }}
       />
-      {!!titleError && <Text style={sheet.error}>{titleError}</Text>}
+      {!!titleError && <Text style={[sheet.error, { color: colors.danger }]}>{titleError}</Text>}
       <TextInput
-        style={[sheet.input, !!subjectError && sheet.inputError]}
+        style={fieldLook(!!subjectError)}
         placeholder="Предмет"
+        placeholderTextColor={colors.textMuted}
         value={subject}
-        onChangeText={setSubject}
+        onChangeText={(text) => {
+          setSubject(text);
+          announceChange({ subject: text });
+        }}
       />
-      {!!subjectError && <Text style={sheet.error}>{subjectError}</Text>}
+      {!!subjectError && <Text style={[sheet.error, { color: colors.danger }]}>{subjectError}</Text>}
       <View style={sheet.priorities}>
-        {PRIORITIES.map((level) => (
-          <Pressable
-            key={level}
-            style={[sheet.chip, priority === level && sheet.chipActive]}
-            onPress={() => setPriority(level)}
-          >
-            <Text style={[sheet.chipText, priority === level && sheet.chipTextActive]}>
-              {PRIORITY_LABELS[level]}
-            </Text>
-          </Pressable>
-        ))}
+        {PRIORITY_ORDER.map((level) => {
+          const isSelected = priority === level;
+          return (
+            <Pressable
+              key={level}
+              style={[
+                sheet.chip,
+                { borderColor: isSelected ? colors.primary : colors.border },
+                isSelected && { backgroundColor: colors.primary },
+              ]}
+              onPress={() => {
+                setPriority(level);
+                announceChange({ priority: level });
+              }}
+            >
+              <Text style={{ color: isSelected ? colors.onPrimary : colors.text, fontSize: 13 }}>
+                {PRIORITY_LABELS[level]}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
-      <Pressable style={sheet.submit} onPress={handleSubmit}>
-        <Text style={sheet.submitText}>Добавить</Text>
+      <Pressable style={[sheet.submit, { backgroundColor: colors.primary }]} onPress={submit}>
+        <Text style={[sheet.submitText, { color: colors.onPrimary }]}>{submitLabel}</Text>
       </Pressable>
     </View>
   );
 }
 
 const sheet = StyleSheet.create({
-  form: { backgroundColor: '#fff', borderRadius: 12, padding: 12, marginBottom: 12, gap: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#d0d0d8',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    fontSize: 15,
-  },
-  inputError: { borderColor: '#d64545' },
-  error: { color: '#d64545', fontSize: 12 },
+  form: { gap: 8 },
+  input: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
+  error: { fontSize: 12 },
   priorities: { flexDirection: 'row', gap: 8 },
-  chip: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#d0d0d8',
-  },
-  chipActive: { backgroundColor: '#3b5bdb', borderColor: '#3b5bdb' },
-  chipText: { color: '#1b1b1f', fontSize: 13 },
-  chipTextActive: { color: '#fff', fontWeight: '600' },
-  submit: { backgroundColor: '#3b5bdb', borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
-  submitText: { color: '#fff', fontWeight: '600', fontSize: 15 },
+  chip: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 8, borderWidth: 1 },
+  submit: { borderRadius: 8, paddingVertical: 10, alignItems: 'center' },
+  submitText: { fontWeight: '600', fontSize: 15 },
 });
