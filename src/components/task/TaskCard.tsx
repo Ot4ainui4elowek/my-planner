@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRIORITY_LABELS, priorityColor } from '../../constants/priority';
 import { useTheme } from '../../context/ThemeContext';
-import { radius, spacing } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
 import { isOverdue } from '../../utils/task';
 
@@ -21,9 +21,8 @@ export function TaskCard({ task, onOpen, onToggle, onDelete }: TaskCardInputs) {
   return (
     <Pressable
       onPress={() => onOpen(task.id)}
-      style={[sheet.card, { backgroundColor: isDone ? colors.doneSurface : colors.card, borderColor: colors.border }]}
+      style={[sheet.row, { borderBottomColor: colors.border }, isDone && sheet.rowDone]}
     >
-      <View style={[sheet.stripe, { backgroundColor: accent }]} />
       <Pressable
         accessibilityRole="checkbox"
         accessibilityState={{ checked: isDone }}
@@ -31,11 +30,11 @@ export function TaskCard({ task, onOpen, onToggle, onDelete }: TaskCardInputs) {
         onPress={() => onToggle(task.id)}
         style={[
           sheet.checkbox,
-          { borderColor: isDone ? colors.success : colors.border },
+          { borderColor: isDone ? colors.success : colors.ring },
           isDone && { backgroundColor: colors.success },
         ]}
       >
-        {isDone && <Ionicons name="checkmark" size={16} color="#FFFFFF" />}
+        {isDone && <Ionicons name="checkmark" size={15} color="#FFFFFF" />}
       </Pressable>
       <View style={sheet.info}>
         <Text style={[sheet.title, { color: isDone ? colors.textMuted : colors.text }, isDone && sheet.titleDone]}>
@@ -43,48 +42,51 @@ export function TaskCard({ task, onOpen, onToggle, onDelete }: TaskCardInputs) {
         </Text>
         <View style={sheet.meta}>
           <View style={sheet.metaItem}>
-            <Ionicons name="book-outline" size={14} color={colors.textMuted} />
+            <Ionicons name="book-outline" size={13} color={colors.textMuted} />
             <Text style={[sheet.metaText, { color: colors.textMuted }]}>{task.subject}</Text>
           </View>
           <View style={sheet.metaItem}>
-            <Ionicons name="flag" size={14} color={accent} />
+            <Ionicons name="flag" size={13} color={accent} />
             <Text style={[sheet.metaText, { color: accent }]}>{PRIORITY_LABELS[task.priority]}</Text>
           </View>
           {isOverdue(task) && (
             <View style={sheet.metaItem}>
-              <Ionicons name="alarm-outline" size={14} color={colors.danger} />
+              <Ionicons name="alarm-outline" size={13} color={colors.danger} />
               <Text style={[sheet.metaText, { color: colors.danger }]}>Просрочена</Text>
             </View>
           )}
         </View>
       </View>
       <Pressable accessibilityLabel="Удалить задачу" hitSlop={8} onPress={() => onDelete(task.id)} style={sheet.trash}>
-        <Ionicons name="trash-outline" size={20} color={colors.danger} />
+        <Ionicons name="trash-outline" size={20} color={colors.textMuted} />
       </Pressable>
     </Pressable>
   );
 }
 
 const sheet = StyleSheet.create({
-  card: {
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm + 4,
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm + 6,
-    paddingRight: spacing.sm + 4,
-    paddingLeft: spacing.md + 2,
-    marginBottom: spacing.sm + 2,
-    overflow: 'hidden',
-    borderWidth: 1,
+    paddingVertical: spacing.sm + 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
-  checkbox: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  rowDone: { opacity: 0.6 },
+  checkbox: {
+    width: 24,
+    height: 24,
+    marginTop: 1,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   info: { flex: 1, gap: spacing.xs },
-  title: { fontSize: 16, fontWeight: '600' },
+  title: { fontSize: 16 },
   titleDone: { textDecorationLine: 'line-through' },
-  meta: { flexDirection: 'row', gap: 14, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', gap: spacing.sm + 4, flexWrap: 'wrap', alignItems: 'center' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  metaText: { fontSize: 13 },
-  trash: { padding: 6 },
+  metaText: { fontSize: 12 },
+  trash: { padding: spacing.xs },
 });
