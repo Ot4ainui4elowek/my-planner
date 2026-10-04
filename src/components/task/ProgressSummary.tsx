@@ -29,16 +29,16 @@ export function ProgressSummary({ counts }: ProgressSummaryInputs) {
   }));
 
   return (
-    <View style={[sheet.box, { backgroundColor: colors.card, borderColor: colors.border }]}>
+    <View style={[sheet.box, { backgroundColor: colors.surface }]}>
       <View style={sheet.captionRow}>
         <View style={sheet.titleGroup}>
-          <Ionicons name="trending-up" size={18} color={colors.primary} />
+          <Ionicons name="trending-up" size={18} color={colors.success} />
           <Text style={[sheet.caption, { color: colors.text }]}>Прогресс</Text>
         </View>
-        <Text style={[sheet.percent, { color: colors.primary }]}>{Math.round(ratio * 100)}%</Text>
+        <Text style={[sheet.percent, { color: colors.success }]}>{Math.round(ratio * 100)}%</Text>
       </View>
-      <View style={[sheet.track, { backgroundColor: colors.primarySoft }]}>
-        <Animated.View style={[sheet.fill, { backgroundColor: colors.primary }, fillStyle]} />
+      <View style={[sheet.track, { backgroundColor: colors.border }]}>
+        <Animated.View style={[sheet.fill, { backgroundColor: colors.success }, fillStyle]} />
       </View>
       <Text style={[sheet.hint, { color: colors.textMuted }]}>
         Выполнено {counts.completed} из {counts.total}
@@ -48,7 +48,7 @@ export function ProgressSummary({ counts }: ProgressSummaryInputs) {
 }
 
 const sheet = StyleSheet.create({
-  box: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, borderWidth: 1 },
+  box: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   captionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   titleGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm - 2 },
   caption: { fontSize: 15, fontWeight: '700' },

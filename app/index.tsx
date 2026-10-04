@@ -67,6 +67,7 @@ export default function TaskListScreen() {
     <Screen>
       <Stack.Screen
         options={{
+          title: '',
           headerRight: () => (
             <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
               <Ionicons name="settings-outline" size={24} color={colors.text} />
@@ -90,9 +91,12 @@ export default function TaskListScreen() {
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
-            <Text style={[sheet.subheading, { color: colors.textMuted }]}>Учебные задачи на сегодня</Text>
+            <Text style={[sheet.heading, { color: colors.text }]}>Campus Planner</Text>
+            <Text style={[sheet.stats, { color: colors.textMuted }]}>
+              Всего: {counts.total} · Активных: {counts.active} · Выполнено: {counts.completed}
+            </Text>
             <ProgressSummary counts={counts} />
-            <View style={[sheet.searchBox, { borderColor: colors.border, backgroundColor: colors.card }]}>
+            <View style={[sheet.searchBox, { backgroundColor: colors.surface }]}>
               <Ionicons name="search" size={18} color={colors.textMuted} />
               <TextInput
                 style={[sheet.searchInput, { color: colors.text }]}
@@ -107,13 +111,17 @@ export default function TaskListScreen() {
                 </Pressable>
               )}
             </View>
-            <View style={[sheet.filters, { backgroundColor: colors.border }]}>
+            <View style={sheet.filters}>
               {FILTER_OPTIONS.map((option) => {
                 const isCurrent = option.key === statusFilter;
                 return (
                   <Pressable
                     key={option.key}
-                    style={[sheet.filter, isCurrent && { backgroundColor: colors.card }]}
+                    style={[
+                      sheet.filter,
+                      { borderColor: isCurrent ? colors.primarySoft : colors.border },
+                      isCurrent && { backgroundColor: colors.primarySoft },
+                    ]}
                     onPress={() => setStatusFilter(option.key)}
                   >
                     <Text
@@ -133,7 +141,7 @@ export default function TaskListScreen() {
         }
         ListEmptyComponent={
           <EmptyState
-            icon={isSearching ? 'search' : 'clipboard-outline'}
+            icon={isSearching ? 'search' : 'checkmark-done-circle-outline'}
             title={isSearching ? 'Ничего не найдено' : 'Список пока пуст'}
             description={isSearching ? 'Попробуйте изменить запрос' : 'Добавьте первую учебную задачу'}
             actionLabel={isSearching ? undefined : 'Добавить задачу'}
@@ -143,10 +151,10 @@ export default function TaskListScreen() {
       />
       <Pressable
         accessibilityLabel="Добавить задачу"
-        style={[sheet.fab, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
+        style={[sheet.fab, { backgroundColor: colors.primary }]}
         onPress={() => router.push('/task/new')}
       >
-        <Ionicons name="add" size={28} color={colors.onPrimary} />
+        <Ionicons name="add" size={30} color={colors.onPrimary} />
       </Pressable>
       {removedTask ? (
         <Animated.View
@@ -168,25 +176,25 @@ export default function TaskListScreen() {
 }
 
 const sheet = StyleSheet.create({
-  list: { padding: spacing.md + 4, paddingBottom: 110 },
-  header: { gap: spacing.sm + 4, marginBottom: spacing.sm },
-  subheading: { fontSize: 15 },
+  list: { paddingHorizontal: spacing.md + 4, paddingBottom: 110 },
+  header: { gap: spacing.sm + 4, marginBottom: spacing.xs },
+  heading: { fontSize: 32, fontWeight: '800' },
+  stats: { fontSize: 14, marginTop: -spacing.sm },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: radius.sm,
+    borderRadius: radius.sm - 2,
     paddingHorizontal: spacing.md - 2,
   },
-  searchInput: { flex: 1, paddingVertical: spacing.sm + 4, fontSize: 15 },
-  filters: { flexDirection: 'row', borderRadius: radius.sm + 2, padding: spacing.xs },
-  filter: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm + 1, borderRadius: radius.sm - 1 },
+  searchInput: { flex: 1, paddingVertical: spacing.sm + 3, fontSize: 15 },
+  filters: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
+  filter: { paddingVertical: 7, paddingHorizontal: spacing.md - 2, borderRadius: 18, borderWidth: 1 },
   undoBar: {
     position: 'absolute',
     left: spacing.md + 4,
     right: spacing.md + 4,
-    bottom: spacing.lg + 70,
+    bottom: spacing.lg + 76,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -199,15 +207,16 @@ const sheet = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: spacing.md + 4,
-    bottom: spacing.lg,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    bottom: spacing.lg + 4,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
+    shadowColor: '#000000',
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
     shadowOffset: { width: 0, height: 4 },
   },
 });

@@ -12,7 +12,7 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
-import { radius, spacing } from '../../theme/spacing';
+import { spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
 import { askConfirmation } from '../../utils/confirm';
 import { TaskCard } from './TaskCard';
@@ -103,7 +103,6 @@ const sheet = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    borderRadius: radius.md,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,

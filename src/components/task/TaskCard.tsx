@@ -39,14 +39,14 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
   }, [isDone, doneProgress]);
 
   const surfaceStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(doneProgress.value, [0, 1], [colors.card, colors.doneSurface]),
+    backgroundColor: interpolateColor(doneProgress.value, [0, 1], [colors.background, colors.doneSurface]),
     opacity: interpolate(doneProgress.value, [0, 1], [1, 0.75]),
   }));
 
   const markerStyle = useAnimatedStyle(() => ({
     transform: [{ scale: interpolate(doneProgress.value, [0, 1], [1, 1.15]) }],
-    backgroundColor: interpolateColor(doneProgress.value, [0, 1], [colors.card, colors.success]),
-    borderColor: interpolateColor(doneProgress.value, [0, 1], [colors.border, colors.success]),
+    backgroundColor: interpolateColor(doneProgress.value, [0, 1], [colors.background, colors.success]),
+    borderColor: interpolateColor(doneProgress.value, [0, 1], [colors.ring, colors.success]),
   }));
 
   const checkStyle = useAnimatedStyle(() => ({
@@ -75,13 +75,12 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
 
   return (
     <View>
-      <Animated.View style={[sheet.card, { borderColor: colors.border }, surfaceStyle]}>
-        <View style={[sheet.stripe, { backgroundColor: accent }]} />
+      <Animated.View style={[sheet.row, { borderBottomColor: colors.border }, surfaceStyle]}>
         <View style={sheet.topRow}>
           <Pressable accessibilityRole="checkbox" hitSlop={8} onPress={() => onToggle(task.id)}>
             <Animated.View style={[sheet.marker, markerStyle]}>
               <Animated.View style={checkStyle}>
-                <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                <Ionicons name="checkmark" size={15} color="#FFFFFF" />
               </Animated.View>
             </Animated.View>
           </Pressable>
@@ -91,13 +90,13 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
             </Text>
             <View style={sheet.meta}>
               <View style={sheet.metaItem}>
-                <Ionicons name="flag" size={14} color={accent} />
+                <Ionicons name="flag" size={13} color={accent} />
                 <Text style={[sheet.metaText, { color: accent }]}>{PRIORITY_LABELS[task.priority]}</Text>
               </View>
               <Text style={[sheet.metaText, { color: colors.textMuted }]}>{isDone ? 'Выполнено' : 'Активна'}</Text>
               {isOverdue(task) && (
                 <View style={sheet.metaItem}>
-                  <Ionicons name="alarm-outline" size={14} color={colors.danger} />
+                  <Ionicons name="alarm-outline" size={13} color={colors.danger} />
                   <Text style={[sheet.metaText, { color: colors.danger }]}>Просрочена</Text>
                 </View>
               )}
@@ -107,11 +106,11 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
             accessibilityLabel={isExpanded ? 'Скрыть подробности' : 'Подробнее'}
             hitSlop={8}
             onPress={toggleDetails}
-            style={[sheet.more, { backgroundColor: colors.primarySoft }]}
+            style={[sheet.more, { backgroundColor: colors.surface }]}
           >
-            <Text style={[sheet.moreText, { color: colors.primary }]}>{isExpanded ? 'Скрыть' : 'Подробнее'}</Text>
+            <Text style={[sheet.moreText, { color: colors.textMuted }]}>{isExpanded ? 'Скрыть' : 'Подробнее'}</Text>
             <Animated.View style={chevronStyle}>
-              <Ionicons name="chevron-down" size={14} color={colors.primary} />
+              <Ionicons name="chevron-down" size={13} color={colors.textMuted} />
             </Animated.View>
           </Pressable>
         </View>
@@ -143,34 +142,37 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
 }
 
 const sheet = StyleSheet.create({
-  card: {
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm + 6,
-    paddingRight: spacing.sm + 4,
-    paddingLeft: spacing.md + 2,
-    overflow: 'hidden',
-    borderWidth: 1,
+  row: {
+    paddingVertical: spacing.sm + 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  stripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 5 },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4 },
-  marker: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  topRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm + 4 },
+  marker: {
+    width: 24,
+    height: 24,
+    marginTop: 1,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   info: { flex: 1, gap: spacing.xs },
-  title: { fontSize: 16, fontWeight: '600' },
+  title: { fontSize: 16 },
   titleDone: { textDecorationLine: 'line-through' },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4, flexWrap: 'wrap' },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  metaText: { fontSize: 13 },
+  metaText: { fontSize: 12 },
   more: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.sm - 1,
+    paddingVertical: spacing.xs + 1,
   },
-  moreText: { fontSize: 12, fontWeight: '700' },
+  moreText: { fontSize: 12, fontWeight: '600' },
   detailsClip: { overflow: 'hidden' },
-  detailsInner: { position: 'absolute', left: 0, right: 0, top: 0, paddingTop: spacing.sm + 6, gap: 6 },
+  detailsInner: { position: 'absolute', left: 0, right: 0, top: 0, paddingTop: spacing.sm + 4, paddingLeft: 36, gap: 6 },
   detailLine: { fontSize: 14 },
   detailActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
 });
