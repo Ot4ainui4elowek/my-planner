@@ -21,6 +21,11 @@ export default function TaskListScreen() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const completedCount = tasks.filter((task) => task.isCompleted).length;
+  const tabCounts: Record<StatusFilter, number> = {
+    all: tasks.length,
+    active: tasks.length - completedCount,
+    completed: completedCount,
+  };
   const visibleTasks = tasks.filter((task) =>
     statusFilter === 'all' ? true : statusFilter === 'completed' ? task.isCompleted : !task.isCompleted,
   );
@@ -51,10 +56,6 @@ export default function TaskListScreen() {
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
-            <Text style={[sheet.heading, { color: colors.text }]}>Campus Planner</Text>
-            <Text style={[sheet.stats, { color: colors.textMuted }]}>
-              Всего: {tasks.length} · Выполнено: {completedCount}
-            </Text>
             <View style={sheet.filters}>
               {FILTER_OPTIONS.map((option) => {
                 const isCurrent = option.key === statusFilter;
@@ -75,7 +76,7 @@ export default function TaskListScreen() {
                         fontWeight: isCurrent ? '700' : '400',
                       }}
                     >
-                      {option.label}
+                      {option.label} {tabCounts[option.key]}
                     </Text>
                   </Pressable>
                 );
@@ -105,8 +106,6 @@ const sheet = StyleSheet.create({
   root: { flex: 1 },
   list: { paddingHorizontal: 20, paddingBottom: 110 },
   header: { marginBottom: 4 },
-  heading: { fontSize: 32, fontWeight: '800' },
-  stats: { fontSize: 14, marginTop: 2, marginBottom: 14 },
   filters: { flexDirection: 'row', gap: 8, marginBottom: 6 },
   filter: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1 },
   emptyBox: { alignItems: 'center', gap: 8, marginTop: 56 },
