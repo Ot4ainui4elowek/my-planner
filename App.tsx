@@ -29,6 +29,11 @@ export default function App() {
   const [filter, setFilter] = useState<Filter>('all');
 
   const completedCount = tasks.filter((task) => task.isCompleted).length;
+  const tabCounts: Record<Filter, number> = {
+    all: tasks.length,
+    active: tasks.length - completedCount,
+    completed: completedCount,
+  };
   const visibleTasks = tasks.filter((task) =>
     filter === 'all' ? true : filter === 'completed' ? task.isCompleted : !task.isCompleted,
   );
@@ -60,10 +65,6 @@ export default function App() {
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
             <View style={sheet.header}>
-              <Text style={sheet.heading}>Campus Planner</Text>
-              <Text style={sheet.stats}>
-                Всего: {tasks.length} · Выполнено: {completedCount}
-              </Text>
               {isFormVisible && <TaskForm onSubmit={addTask} />}
               <View style={sheet.filters}>
                 {FILTERS.map((option) => {
@@ -74,7 +75,9 @@ export default function App() {
                       style={[sheet.filter, isCurrent && sheet.filterActive]}
                       onPress={() => setFilter(option.key)}
                     >
-                      <Text style={[sheet.filterText, isCurrent && sheet.filterTextActive]}>{option.label}</Text>
+                      <Text style={[sheet.filterText, isCurrent && sheet.filterTextActive]}>
+                        {option.label} {tabCounts[option.key]}
+                      </Text>
                     </Pressable>
                   );
                 })}
@@ -104,8 +107,6 @@ const sheet = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.background },
   list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 110 },
   header: { marginBottom: 4 },
-  heading: { fontSize: 32, fontWeight: '800', color: palette.text },
-  stats: { fontSize: 14, color: palette.textMuted, marginTop: 2, marginBottom: 14 },
   filters: { flexDirection: 'row', gap: 8, marginBottom: 6 },
   filter: {
     paddingVertical: 7,
