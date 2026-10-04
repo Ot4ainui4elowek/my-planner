@@ -8,38 +8,44 @@ export interface ThemeColors {
   textMuted: string;
   border: string;
   primary: string;
+  primarySoft: string;
   danger: string;
   success: string;
+  successSoft: string;
   warning: string;
   onPrimary: string;
 }
 
 export const lightColors: ThemeColors = {
-  background: '#f2f3f7',
-  card: '#ffffff',
-  doneSurface: '#e3f5ea',
-  text: '#1b1b1f',
-  textMuted: '#5c5c66',
-  border: '#d0d0d8',
-  primary: '#3b5bdb',
-  danger: '#d64545',
-  success: '#2e9e5b',
-  warning: '#e0a100',
-  onPrimary: '#ffffff',
+  background: '#F6F5FB',
+  card: '#FFFFFF',
+  doneSurface: '#EEF8F2',
+  text: '#1F1D2B',
+  textMuted: '#7A7790',
+  border: '#E7E5F0',
+  primary: '#6C5CE7',
+  primarySoft: '#EFEDFD',
+  danger: '#E5484D',
+  success: '#2FB170',
+  successSoft: '#E6F6EE',
+  warning: '#F5A524',
+  onPrimary: '#FFFFFF',
 };
 
 export const darkColors: ThemeColors = {
-  background: '#121317',
-  card: '#1e2027',
-  doneSurface: '#1c2e24',
-  text: '#f1f1f4',
-  textMuted: '#a0a0ac',
-  border: '#3a3d48',
-  primary: '#748ffc',
-  danger: '#ff6b6b',
-  success: '#51cf66',
-  warning: '#fcc419',
-  onPrimary: '#121317',
+  background: '#14131C',
+  card: '#1E1D29',
+  doneSurface: '#1B2A23',
+  text: '#F3F2FA',
+  textMuted: '#9C99B3',
+  border: '#2E2D3D',
+  primary: '#8B7CF6',
+  primarySoft: '#2A2745',
+  danger: '#FF6B70',
+  success: '#4CD08A',
+  successSoft: '#1B2F26',
+  warning: '#FFC04D',
+  onPrimary: '#14131C',
 };
 
 export const themes: Record<ThemeName, ThemeColors> = {

@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { IconName } from '../src/components/ui/AppButton';
 import { Screen } from '../src/components/ui/Screen';
 import { useTheme } from '../src/context/ThemeContext';
-import { radius, spacing } from '../src/theme/spacing';
 import { ThemeName } from '../src/theme/colors';
+import { radius, spacing } from '../src/theme/spacing';
 
-const THEME_OPTIONS: { key: ThemeName; label: string }[] = [
-  { key: 'light', label: 'Светлая' },
-  { key: 'dark', label: 'Тёмная' },
+const THEME_OPTIONS: { key: ThemeName; label: string; icon: IconName }[] = [
+  { key: 'light', label: 'Светлая', icon: 'sunny-outline' },
+  { key: 'dark', label: 'Тёмная', icon: 'moon-outline' },
 ];
 
 export default function SettingsScreen() {
@@ -14,7 +16,7 @@ export default function SettingsScreen() {
 
   return (
     <Screen scrollable>
-      <Text style={[sheet.heading, { color: colors.text }]}>Тема оформления</Text>
+      <Text style={[sheet.heading, { color: colors.textMuted }]}>Тема оформления</Text>
       {THEME_OPTIONS.map((option) => {
         const isCurrent = option.key === themeName;
         return (
@@ -26,8 +28,11 @@ export default function SettingsScreen() {
             ]}
             onPress={() => selectTheme(option.key)}
           >
+            <View style={[sheet.iconBox, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name={option.icon} size={20} color={colors.primary} />
+            </View>
             <Text style={[sheet.optionText, { color: colors.text }]}>{option.label}</Text>
-            {isCurrent && <Text style={{ color: colors.primary, fontWeight: '700' }}>✓</Text>}
+            {isCurrent && <Ionicons name="checkmark-circle" size={24} color={colors.primary} />}
           </Pressable>
         );
       })}
@@ -36,14 +41,15 @@ export default function SettingsScreen() {
 }
 
 const sheet = StyleSheet.create({
-  heading: { fontSize: 18, fontWeight: '700', marginBottom: spacing.xs },
+  heading: { fontSize: 13, fontWeight: '600', marginBottom: spacing.xs },
   option: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: spacing.sm + 4,
     borderWidth: 2,
-    borderRadius: radius.sm + 2,
-    padding: spacing.md - 2,
+    borderRadius: radius.md,
+    padding: spacing.sm + 6,
   },
-  optionText: { fontSize: 16 },
+  iconBox: { width: 38, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  optionText: { flex: 1, fontSize: 16, fontWeight: '600' },
 });

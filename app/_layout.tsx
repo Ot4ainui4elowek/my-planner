@@ -11,8 +11,10 @@ function ThemedStack() {
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.card },
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
           headerTintColor: colors.text,
+          headerTitleStyle: { fontWeight: '700' },
           contentStyle: { backgroundColor: colors.background },
         }}
       >

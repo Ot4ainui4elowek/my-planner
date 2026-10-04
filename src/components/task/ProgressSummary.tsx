@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -28,24 +29,31 @@ export function ProgressSummary({ counts }: ProgressSummaryInputs) {
   }));
 
   return (
-    <View style={[sheet.box, { backgroundColor: colors.card }]}>
+    <View style={[sheet.box, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <View style={sheet.captionRow}>
-        <Text style={[sheet.caption, { color: colors.text }]}>Прогресс</Text>
-        <Text style={[sheet.caption, { color: colors.textMuted }]}>
-          {counts.completed} из {counts.total} · {Math.round(ratio * 100)}%
-        </Text>
+        <View style={sheet.titleGroup}>
+          <Ionicons name="trending-up" size={18} color={colors.primary} />
+          <Text style={[sheet.caption, { color: colors.text }]}>Прогресс</Text>
+        </View>
+        <Text style={[sheet.percent, { color: colors.primary }]}>{Math.round(ratio * 100)}%</Text>
       </View>
-      <View style={[sheet.track, { backgroundColor: colors.border }]}>
-        <Animated.View style={[sheet.fill, { backgroundColor: colors.success }, fillStyle]} />
+      <View style={[sheet.track, { backgroundColor: colors.primarySoft }]}>
+        <Animated.View style={[sheet.fill, { backgroundColor: colors.primary }, fillStyle]} />
       </View>
+      <Text style={[sheet.hint, { color: colors.textMuted }]}>
+        Выполнено {counts.completed} из {counts.total}
+      </Text>
     </View>
   );
 }
 
 const sheet = StyleSheet.create({
-  box: { borderRadius: radius.md, padding: spacing.sm + 4, gap: spacing.sm },
-  captionRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  caption: { fontSize: 14, fontWeight: '600' },
+  box: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, borderWidth: 1 },
+  captionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  titleGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm - 2 },
+  caption: { fontSize: 15, fontWeight: '700' },
+  percent: { fontSize: 18, fontWeight: '800' },
   track: { height: 10, borderRadius: 5, overflow: 'hidden' },
   fill: { height: 10, borderRadius: 5 },
+  hint: { fontSize: 12 },
 });
