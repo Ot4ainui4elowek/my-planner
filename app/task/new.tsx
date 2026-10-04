@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import { TaskForm } from '../../src/components/task/TaskForm';
 import { Screen } from '../../src/components/ui/Screen';
 import { useTasks } from '../../src/hooks/useTasks';
 import { clearDraft, loadDraft, saveDraft } from '../../src/storage/storage';
 import { CreateTaskInput } from '../../src/types/task';
+import { askConfirmation } from '../../src/utils/confirm';
 
 export default function CreateTaskScreen() {
   const { createTask } = useTasks();
@@ -22,23 +22,20 @@ export default function CreateTaskScreen() {
         setReady(true);
         return;
       }
-      Alert.alert('Черновик', 'Найден несохранённый черновик. Восстановить?', [
-        {
-          text: 'Нет',
-          style: 'cancel',
-          onPress: () => {
-            void clearDraft();
-            setReady(true);
-          },
+      askConfirmation({
+        title: 'Черновик',
+        message: 'Найден несохранённый черновик. Восстановить?',
+        confirmLabel: 'Восстановить',
+        cancelLabel: 'Нет',
+        onConfirm: () => {
+          setRestoredValues(found);
+          setReady(true);
         },
-        {
-          text: 'Восстановить',
-          onPress: () => {
-            setRestoredValues(found);
-            setReady(true);
-          },
+        onCancel: () => {
+          void clearDraft();
+          setReady(true);
         },
-      ]);
+      });
     });
     return () => {
       isAborted = true;
