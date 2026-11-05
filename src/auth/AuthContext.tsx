@@ -1,6 +1,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { getCurrentUser, LoginInput, signInRequest, User } from '../api/auth';
 import { isUnauthorized } from '../api/client';
+import { queryClient, setUnauthorizedHandler } from '../api/queryClient';
 import { readToken, removeToken, saveToken } from './authStorage';
 
 interface AuthContextShape {
@@ -22,6 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     setUser(null);
     setAccessToken(null);
+    queryClient.clear();
     try {
       await removeToken();
     } catch {}
@@ -48,9 +50,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  useEffect(() => {
+    setUnauthorizedHandler(() => void signOut());
+    return () => setUnauthorizedHandler(null);
+  }, [signOut]);
+
   const signIn = useCallback(async (credentials: LoginInput) => {
     const result = await signInRequest(credentials);
     await saveToken(result.accessToken);
+    queryClient.clear();
     setAccessToken(result.accessToken);
     setUser(result.user);
   }, []);

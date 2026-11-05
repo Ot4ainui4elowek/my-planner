@@ -2,13 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ProgressSummary } from '../../src/components/task/ProgressSummary';
 import { SwipeableTaskCard } from '../../src/components/task/SwipeableTaskCard';
 import { EmptyState } from '../../src/components/ui/EmptyState';
 import { Screen } from '../../src/components/ui/Screen';
 import { useTheme } from '../../src/context/ThemeContext';
-import { useTasks } from '../../src/hooks/useTasks';
+import { useCreateTask, useDeleteTask, useTasksQuery, useUpdateTask } from '../../src/features/tasks/useTasksQuery';
 import { radius, spacing } from '../../src/theme/spacing';
 import { StatusFilter, Task } from '../../src/types/task';
 import { countTasks, filterByStatus, filterTasks, sortByPriority } from '../../src/utils/task';
@@ -23,7 +23,11 @@ const FILTER_OPTIONS: { key: StatusFilter; label: string }[] = [
 
 export default function TaskListScreen() {
   const { colors } = useTheme();
-  const { tasks, toggleTaskStatus, removeTask, restoreTask } = useTasks();
+  const tasksQuery = useTasksQuery();
+  const updateMutation = useUpdateTask();
+  const deleteMutation = useDeleteTask();
+  const createMutation = useCreateTask();
+  const tasks = useMemo(() => tasksQuery.data ?? [], [tasksQuery.data]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [searchText, setSearchText] = useState('');
 
@@ -49,24 +53,40 @@ export default function TaskListScreen() {
     [],
   );
 
+  const handleToggle = useCallback(
+    (id: string) => {
+      const target = tasks.find((entry) => entry.id === id);
+      if (!target) return;
+      updateMutation.mutate({ id, input: { status: target.status === 'active' ? 'completed' : 'active' } });
+    },
+    [tasks, updateMutation],
+  );
+
   const handleDelete = useCallback(
     (id: string) => {
       const target = tasks.find((entry) => entry.id === id);
       if (!target) return;
-      removeTask(id);
-      setRemovedTask(target);
-      if (undoTimer.current) clearTimeout(undoTimer.current);
-      undoTimer.current = setTimeout(() => setRemovedTask(null), UNDO_WINDOW_MS);
+      deleteMutation.mutate(id, {
+        onSuccess: () => {
+          setRemovedTask(target);
+          if (undoTimer.current) clearTimeout(undoTimer.current);
+          undoTimer.current = setTimeout(() => setRemovedTask(null), UNDO_WINDOW_MS);
+        },
+      });
     },
-    [tasks, removeTask],
+    [tasks, deleteMutation],
   );
 
   const handleUndo = () => {
-    if (!removedTask) return;
+    if (!removedTask || createMutation.isPending) return;
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    restoreTask(removedTask);
+    const { title, subject, priority, status, dueDate } = removedTask;
+    createMutation.mutate({ title, subject, priority, status, dueDate });
     setRemovedTask(null);
   };
+
+  const mutationError = updateMutation.error ?? deleteMutation.error ?? createMutation.error;
+  const isMutating = updateMutation.isPending || deleteMutation.isPending || createMutation.isPending;
 
   return (
     <Screen>
@@ -85,18 +105,40 @@ export default function TaskListScreen() {
         keyExtractor={(task) => task.id}
         contentContainerStyle={sheet.list}
         keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={tasksQuery.isRefetching}
+            onRefresh={() => void tasksQuery.refetch()}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
         renderItem={({ item: task }) => (
           <SwipeableTaskCard
             task={task}
             onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
             onEdit={(id) => router.push({ pathname: '/task/edit/[id]', params: { id } })}
-            onToggle={toggleTaskStatus}
+            onToggle={handleToggle}
             onDelete={handleDelete}
           />
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
             <ProgressSummary counts={counts} />
+            {!!mutationError && (
+              <Pressable
+                onPress={() => {
+                  updateMutation.reset();
+                  deleteMutation.reset();
+                  createMutation.reset();
+                }}
+                style={[sheet.errorBar, { backgroundColor: colors.surface }]}
+              >
+                <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                <Text style={[sheet.errorText, { color: colors.danger }]}>{mutationError.message}</Text>
+              </Pressable>
+            )}
+            {isMutating && <ActivityIndicator color={colors.primary} />}
             <View style={[sheet.searchBox, { backgroundColor: colors.surface }]}>
               <Ionicons name="search" size={18} color={colors.textMuted} />
               <TextInput
@@ -141,6 +183,20 @@ export default function TaskListScreen() {
           </View>
         }
         ListEmptyComponent={
+          tasksQuery.isPending ? (
+            <View style={sheet.centered}>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={{ color: colors.textMuted }}>Загрузка задач…</Text>
+            </View>
+          ) : tasksQuery.isError ? (
+            <EmptyState
+              icon="cloud-offline-outline"
+              title="Не удалось загрузить задачи"
+              description={tasksQuery.error.message}
+              actionLabel="Повторить"
+              onAction={() => void tasksQuery.refetch()}
+            />
+          ) : (
           <EmptyState
             icon={isSearching ? 'search' : 'checkmark-done-circle-outline'}
             title={isSearching ? 'Ничего не найдено' : 'Список пока пуст'}
@@ -148,6 +204,7 @@ export default function TaskListScreen() {
             actionLabel={isSearching ? undefined : 'Добавить задачу'}
             onAction={isSearching ? undefined : () => router.push('/task/new')}
           />
+          )
         }
       />
       <Pressable
@@ -179,6 +236,15 @@ export default function TaskListScreen() {
 const sheet = StyleSheet.create({
   list: { paddingHorizontal: spacing.md + 4, paddingBottom: 110 },
   header: { gap: spacing.sm + 4, marginBottom: spacing.xs },
+  centered: { alignItems: 'center', gap: spacing.sm, padding: spacing.lg },
+  errorBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.sm,
+    padding: spacing.sm + 4,
+  },
+  errorText: { flex: 1, fontSize: 13 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',

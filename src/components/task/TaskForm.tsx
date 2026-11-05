@@ -12,18 +12,27 @@ import { DateField } from '../ui/DateField';
 interface TaskFormInputs {
   initialValues?: CreateTaskInput;
   submitLabel: string;
+  isSubmitting?: boolean;
+  submittingLabel?: string;
   onSave: (input: CreateTaskInput) => void;
   onValuesChange?: (input: CreateTaskInput) => void;
 }
 
 const BLANK_VALUES: CreateTaskInput = { title: '', subject: '', priority: 'medium' };
 
-export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, onValuesChange }: TaskFormInputs) {
+export function TaskForm({
+  initialValues = BLANK_VALUES,
+  submitLabel,
+  isSubmitting = false,
+  submittingLabel = 'Сохранение…',
+  onSave,
+  onValuesChange,
+}: TaskFormInputs) {
   const { colors } = useTheme();
   const [title, setTitle] = useState(initialValues.title);
   const [subject, setSubject] = useState(initialValues.subject);
   const [priority, setPriority] = useState<TaskPriority>(initialValues.priority);
-  const [dueDate, setDueDate] = useState<string | undefined>(initialValues.dueDate);
+  const [dueDate, setDueDate] = useState<string | undefined>(initialValues.dueDate ?? undefined);
   const [titleError, setTitleError] = useState('');
   const [subjectError, setSubjectError] = useState('');
 
@@ -36,8 +45,8 @@ export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, on
     const cleanSubject = subject.trim();
     setTitleError(cleanTitle ? '' : 'Введите название задачи');
     setSubjectError(cleanSubject ? '' : 'Введите предмет');
-    if (!cleanTitle || !cleanSubject) return;
-    onSave({ title: cleanTitle, subject: cleanSubject, priority, dueDate });
+    if (isSubmitting || !cleanTitle || !cleanSubject) return;
+    onSave({ title: cleanTitle, subject: cleanSubject, priority, dueDate: dueDate ?? null });
   };
 
   return (
@@ -95,7 +104,12 @@ export function TaskForm({ initialValues = BLANK_VALUES, submitLabel, onSave, on
           );
         })}
       </View>
-      <AppButton icon="checkmark" label={submitLabel} onPress={submit} />
+      <AppButton
+        icon="checkmark"
+        label={isSubmitting ? submittingLabel : submitLabel}
+        disabled={isSubmitting}
+        onPress={submit}
+      />
     </View>
   );
 }

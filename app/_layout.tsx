@@ -1,10 +1,11 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { queryClient } from '../src/api/queryClient';
 import { AuthProvider, useAuth } from '../src/auth/AuthContext';
-import { TasksProvider } from '../src/context/TasksContext';
 import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 
 function RootNavigator() {
@@ -35,11 +36,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AuthProvider>
-            <TasksProvider>
+          <QueryClientProvider client={queryClient}>
+            <AuthProvider>
               <RootNavigator />
-            </TasksProvider>
-          </AuthProvider>
+            </AuthProvider>
+          </QueryClientProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

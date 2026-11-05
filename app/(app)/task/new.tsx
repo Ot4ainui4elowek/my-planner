@@ -1,14 +1,17 @@
 import { router } from 'expo-router';
+import { Text } from 'react-native';
+import { useTheme } from '../../../src/context/ThemeContext';
 import { useEffect, useRef, useState } from 'react';
 import { TaskForm } from '../../../src/components/task/TaskForm';
 import { Screen } from '../../../src/components/ui/Screen';
-import { useTasks } from '../../../src/hooks/useTasks';
+import { useCreateTask } from '../../../src/features/tasks/useTasksQuery';
 import { clearDraft, loadDraft, saveDraft } from '../../../src/storage/storage';
 import { CreateTaskInput } from '../../../src/types/task';
 import { askConfirmation } from '../../../src/utils/confirm';
 
 export default function CreateTaskScreen() {
-  const { createTask } = useTasks();
+  const { colors } = useTheme();
+  const createMutation = useCreateTask();
   const [restoredValues, setRestoredValues] = useState<CreateTaskInput | undefined>();
   const [isReady, setReady] = useState(false);
   const wasSaved = useRef(false);
@@ -42,11 +45,15 @@ export default function CreateTaskScreen() {
     };
   }, []);
 
-  const handleSave = async (input: CreateTaskInput) => {
-    wasSaved.current = true;
-    createTask(input);
-    await clearDraft();
-    router.back();
+  const handleSave = (input: CreateTaskInput) => {
+    if (createMutation.isPending) return;
+    createMutation.mutate(input, {
+      onSuccess: async () => {
+        wasSaved.current = true;
+        await clearDraft();
+        router.back();
+      },
+    });
   };
 
   if (!isReady) return <Screen>{null}</Screen>;
@@ -56,11 +63,15 @@ export default function CreateTaskScreen() {
       <TaskForm
         initialValues={restoredValues}
         submitLabel="Добавить"
+        isSubmitting={createMutation.isPending}
         onSave={handleSave}
         onValuesChange={(input) => {
           if (!wasSaved.current) void saveDraft(input);
         }}
       />
+      {createMutation.isError && (
+        <Text style={{ color: colors.danger, fontSize: 13 }}>{createMutation.error.message}</Text>
+      )}
     </Screen>
   );
 }
