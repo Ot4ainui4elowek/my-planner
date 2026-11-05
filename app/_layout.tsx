@@ -9,7 +9,7 @@ import { ThemeProvider, useTheme } from '../src/context/ThemeContext';
 
 function RootNavigator() {
   const { colors, themeName } = useTheme();
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading } = useAuth();
 
   if (isLoading) {
     return (
@@ -23,12 +23,8 @@ function RootNavigator() {
     <>
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={isAuthenticated}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-        <Stack.Protected guard={!isAuthenticated}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
+        <Stack.Screen name="(app)" />
+        <Stack.Screen name="(auth)" />
       </Stack>
     </>
   );
