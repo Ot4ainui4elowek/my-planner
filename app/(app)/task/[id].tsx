@@ -1,16 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { AppButton } from '../../src/components/ui/AppButton';
-import { EmptyState } from '../../src/components/ui/EmptyState';
-import { Screen } from '../../src/components/ui/Screen';
-import { PRIORITY_LABELS, priorityColor } from '../../src/constants/priority';
-import { useTheme } from '../../src/context/ThemeContext';
-import { useTasks } from '../../src/hooks/useTasks';
-import { radius, spacing } from '../../src/theme/spacing';
-import { TaskRouteParams } from '../../src/types/navigation';
-import { formatIsoDate } from '../../src/utils/date';
-import { isOverdue } from '../../src/utils/task';
+import { AppButton } from '../../../src/components/ui/AppButton';
+import { EmptyState } from '../../../src/components/ui/EmptyState';
+import { Screen } from '../../../src/components/ui/Screen';
+import { PRIORITY_LABELS, priorityColor } from '../../../src/constants/priority';
+import { useTheme } from '../../../src/context/ThemeContext';
+import { useTasks } from '../../../src/hooks/useTasks';
+import { radius, spacing } from '../../../src/theme/spacing';
+import { TaskRouteParams } from '../../../src/types/navigation';
+import { formatIsoDate } from '../../../src/utils/date';
+import { isOverdue } from '../../../src/utils/task';
 
 export default function TaskDetailsScreen() {
   const { id } = useLocalSearchParams<Partial<TaskRouteParams>>();

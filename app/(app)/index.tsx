@@ -3,15 +3,15 @@ import { router, Stack } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ProgressSummary } from '../src/components/task/ProgressSummary';
-import { SwipeableTaskCard } from '../src/components/task/SwipeableTaskCard';
-import { EmptyState } from '../src/components/ui/EmptyState';
-import { Screen } from '../src/components/ui/Screen';
-import { useTheme } from '../src/context/ThemeContext';
-import { useTasks } from '../src/hooks/useTasks';
-import { radius, spacing } from '../src/theme/spacing';
-import { StatusFilter, Task } from '../src/types/task';
-import { countTasks, filterByStatus, filterTasks, sortByPriority } from '../src/utils/task';
+import { ProgressSummary } from '../../src/components/task/ProgressSummary';
+import { SwipeableTaskCard } from '../../src/components/task/SwipeableTaskCard';
+import { EmptyState } from '../../src/components/ui/EmptyState';
+import { Screen } from '../../src/components/ui/Screen';
+import { useTheme } from '../../src/context/ThemeContext';
+import { useTasks } from '../../src/hooks/useTasks';
+import { radius, spacing } from '../../src/theme/spacing';
+import { StatusFilter, Task } from '../../src/types/task';
+import { countTasks, filterByStatus, filterTasks, sortByPriority } from '../../src/utils/task';
 
 const UNDO_WINDOW_MS = 5000;
 

@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { IconName } from '../src/components/ui/AppButton';
-import { Screen } from '../src/components/ui/Screen';
-import { useTheme } from '../src/context/ThemeContext';
-import { ThemeName } from '../src/theme/colors';
-import { radius, spacing } from '../src/theme/spacing';
+import { AppButton, IconName } from '../../src/components/ui/AppButton';
+import { Screen } from '../../src/components/ui/Screen';
+import { useAuth } from '../../src/auth/AuthContext';
+import { useTheme } from '../../src/context/ThemeContext';
+import { ThemeName } from '../../src/theme/colors';
+import { radius, spacing } from '../../src/theme/spacing';
 
 const THEME_OPTIONS: { key: ThemeName; label: string; icon: IconName }[] = [
   { key: 'light', label: 'Светлая', icon: 'sunny-outline' },
@@ -13,6 +14,7 @@ const THEME_OPTIONS: { key: ThemeName; label: string; icon: IconName }[] = [
 
 export default function SettingsScreen() {
   const { colors, themeName, selectTheme } = useTheme();
+  const { user, signOut } = useAuth();
 
   return (
     <Screen scrollable>
@@ -36,11 +38,20 @@ export default function SettingsScreen() {
           </Pressable>
         );
       })}
+      <Text style={[sheet.heading, sheet.sectionGap, { color: colors.textMuted }]}>Аккаунт</Text>
+      {!!user && (
+        <Text style={[sheet.account, { color: colors.text }]}>
+          {user.name} ({user.login})
+        </Text>
+      )}
+      <AppButton icon="log-out-outline" variant="danger" label="Выйти" onPress={() => void signOut()} />
     </Screen>
   );
 }
 
 const sheet = StyleSheet.create({
+  sectionGap: { marginTop: spacing.md },
+  account: { fontSize: 15, marginBottom: spacing.xs },
   heading: { fontSize: 13, fontWeight: '600', marginBottom: spacing.xs },
   option: {
     flexDirection: 'row',
