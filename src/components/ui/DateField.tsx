@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { ChangeEvent, createElement, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
@@ -16,9 +16,13 @@ export function DateField({ label, value, onChange }: DateFieldInputs) {
   const { colors, themeName } = useTheme();
   const [isPickerOpen, setPickerOpen] = useState(false);
 
-  const handleNativeChange = (event: DateTimePickerEvent, picked?: Date) => {
+  const closeOnAndroid = () => {
     if (Platform.OS === 'android') setPickerOpen(false);
-    if (event.type === 'set' && picked) onChange(toIsoDate(picked));
+  };
+
+  const handleDatePicked = (_event: unknown, picked: Date) => {
+    closeOnAndroid();
+    onChange(toIsoDate(picked));
   };
 
   const fieldFrame = [sheet.field, { borderColor: colors.border, backgroundColor: colors.card }];
@@ -71,7 +75,8 @@ export function DateField({ label, value, onChange }: DateFieldInputs) {
                 display={Platform.OS === 'ios' ? 'inline' : 'default'}
                 themeVariant={themeName}
                 accentColor={colors.primary}
-                onChange={handleNativeChange}
+                onValueChange={handleDatePicked}
+                onDismiss={closeOnAndroid}
               />
               {Platform.OS === 'ios' && (
                 <Pressable style={sheet.doneButton} onPress={() => setPickerOpen(false)}>

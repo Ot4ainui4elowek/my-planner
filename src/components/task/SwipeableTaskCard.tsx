@@ -1,16 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   FadeInDown,
   FadeOutLeft,
   interpolate,
   LinearTransition,
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../../context/ThemeContext';
 import { spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
@@ -43,21 +43,24 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
     });
   };
 
-  const dragGesture = Gesture.Pan()
-    .activeOffsetX([-12, 12])
-    .failOffsetY([-12, 12])
-    .onUpdate((event) => {
-      shiftX.value = Math.max(-SWIPE_MAX_DISTANCE, Math.min(SWIPE_MAX_DISTANCE, event.translationX));
-    })
-    .onEnd(() => {
-      const finalShift = shiftX.value;
-      shiftX.value = withSpring(0, { damping: 16, stiffness: 180 });
+  const dragGesture = usePanGesture({
+    activeOffsetX: [-12, 12],
+    failOffsetY: [-12, 12],
+    onUpdate: (event) => {
+      'worklet';
+      shiftX.set(Math.max(-SWIPE_MAX_DISTANCE, Math.min(SWIPE_MAX_DISTANCE, event.translationX)));
+    },
+    onDeactivate: () => {
+      'worklet';
+      const finalShift = shiftX.get();
+      shiftX.set(withSpring(0, { damping: 16, stiffness: 180 }));
       if (finalShift >= SWIPE_ACTION_THRESHOLD) {
-        runOnJS(onToggle)(task.id);
+        scheduleOnRN(onToggle, task.id);
       } else if (finalShift <= -SWIPE_ACTION_THRESHOLD) {
-        runOnJS(askDeleteConfirmation)();
+        scheduleOnRN(askDeleteConfirmation);
       }
-    });
+    },
+  });
 
   const slideStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shiftX.value }],
