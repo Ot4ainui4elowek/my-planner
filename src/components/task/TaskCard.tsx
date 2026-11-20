@@ -36,7 +36,7 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
   const detailsHeight = useSharedValue(0);
 
   useEffect(() => {
-    doneProgress.value = withSpring(isDone ? 1 : 0, { damping: 11, stiffness: 140 });
+    doneProgress.set(withSpring(isDone ? 1 : 0, { damping: 11, stiffness: 140 }));
   }, [isDone, doneProgress]);
 
   const surfaceStyle = useAnimatedStyle(() => ({
@@ -67,11 +67,11 @@ export function TaskCard({ task, onOpen, onEdit, onToggle, onDelete }: TaskCardI
   const toggleDetails = () => {
     const nextState = !isExpanded;
     setExpanded(nextState);
-    expansion.value = withTiming(nextState ? 1 : 0, { duration: 250 });
+    expansion.set(withTiming(nextState ? 1 : 0, { duration: 250 }));
   };
 
   const measureDetails = (event: LayoutChangeEvent) => {
-    detailsHeight.value = event.nativeEvent.layout.height;
+    detailsHeight.set(event.nativeEvent.layout.height);
   };
 
   return (

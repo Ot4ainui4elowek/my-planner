@@ -21,7 +21,7 @@ export function ProgressSummary({ counts }: ProgressSummaryInputs) {
   const fillRatio = useSharedValue(ratio);
 
   useEffect(() => {
-    fillRatio.value = withTiming(ratio, { duration: 500 });
+    fillRatio.set(withTiming(ratio, { duration: 500 }));
   }, [ratio, fillRatio]);
 
   const fillStyle = useAnimatedStyle(() => ({
