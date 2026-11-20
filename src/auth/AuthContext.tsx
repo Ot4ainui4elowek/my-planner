@@ -9,6 +9,8 @@ interface AuthContextShape {
   accessToken: string | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /** true, если пользователя выбросило из-за истёкшей/недействительной сессии (401). */
+  isSessionExpired: boolean;
   signIn: (credentials: LoginInput) => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -19,8 +21,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setLoading] = useState(true);
+  const [isSessionExpired, setSessionExpired] = useState(false);
 
   const signOut = useCallback(async () => {
+    setSessionExpired(false);
     setUser(null);
     setAccessToken(null);
     queryClient.clear();
@@ -40,7 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAccessToken(storedToken);
         setUser(currentUser);
       } catch (error) {
-        if (isUnauthorized(error)) await removeToken().catch(() => undefined);
+        if (isUnauthorized(error)) {
+          await removeToken().catch(() => undefined);
+          if (!isAborted) setSessionExpired(true);
+        }
       } finally {
         if (!isAborted) setLoading(false);
       }
@@ -51,7 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => void signOut());
+    setUnauthorizedHandler(() => {
+      void signOut().then(() => setSessionExpired(true));
+    });
     return () => setUnauthorizedHandler(null);
   }, [signOut]);
 
@@ -59,13 +68,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await signInRequest(credentials);
     await saveToken(result.accessToken);
     queryClient.clear();
+    setSessionExpired(false);
     setAccessToken(result.accessToken);
     setUser(result.user);
   }, []);
 
   const value = useMemo(
-    () => ({ user, accessToken, isLoading, isAuthenticated: !!user && !!accessToken, signIn, signOut }),
-    [user, accessToken, isLoading, signIn, signOut],
+    () => ({ user, accessToken, isLoading, isAuthenticated: !!user && !!accessToken, isSessionExpired, signIn, signOut }),
+    [user, accessToken, isLoading, isSessionExpired, signIn, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -5,7 +5,9 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ProgressSummary } from '../../src/components/task/ProgressSummary';
 import { SwipeableTaskCard } from '../../src/components/task/SwipeableTaskCard';
+import { userMessage } from '../../src/api/client';
 import { EmptyState } from '../../src/components/ui/EmptyState';
+import { LoadingState } from '../../src/components/ui/LoadingState';
 import { Screen } from '../../src/components/ui/Screen';
 import { useTheme } from '../../src/context/ThemeContext';
 import { useCreateTask, useDeleteTask, useTasksQuery, useUpdateTask } from '../../src/features/tasks/useTasksQuery';
@@ -94,9 +96,14 @@ export default function TaskListScreen() {
         options={{
           title: '',
           headerRight: () => (
-            <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
-              <Ionicons name="settings-outline" size={24} color={colors.text} />
-            </Pressable>
+            <View style={sheet.headerActions}>
+              <Pressable accessibilityLabel="Календарь дедлайнов" hitSlop={10} onPress={() => router.push('/agenda')}>
+                <Ionicons name="calendar-outline" size={24} color={colors.text} />
+              </Pressable>
+              <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
+                <Ionicons name="settings-outline" size={24} color={colors.text} />
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -135,7 +142,7 @@ export default function TaskListScreen() {
                 style={[sheet.errorBar, { backgroundColor: colors.surface }]}
               >
                 <Ionicons name="alert-circle" size={18} color={colors.danger} />
-                <Text style={[sheet.errorText, { color: colors.danger }]}>{mutationError.message}</Text>
+                <Text style={[sheet.errorText, { color: colors.danger }]}>{userMessage(mutationError)}</Text>
               </Pressable>
             )}
             {isMutating && <ActivityIndicator color={colors.primary} />}
@@ -184,15 +191,12 @@ export default function TaskListScreen() {
         }
         ListEmptyComponent={
           tasksQuery.isPending ? (
-            <View style={sheet.centered}>
-              <ActivityIndicator size="large" color={colors.primary} />
-              <Text style={{ color: colors.textMuted }}>Загрузка задач…</Text>
-            </View>
+            <LoadingState label="Загрузка задач…" />
           ) : tasksQuery.isError ? (
             <EmptyState
               icon="cloud-offline-outline"
               title="Не удалось загрузить задачи"
-              description={tasksQuery.error.message}
+              description={userMessage(tasksQuery.error)}
               actionLabel="Повторить"
               onAction={() => void tasksQuery.refetch()}
             />
@@ -236,7 +240,7 @@ export default function TaskListScreen() {
 const sheet = StyleSheet.create({
   list: { paddingHorizontal: spacing.md + 4, paddingBottom: 110 },
   header: { gap: spacing.sm + 4, marginBottom: spacing.xs },
-  centered: { alignItems: 'center', gap: spacing.sm, padding: spacing.lg },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + 2 },
   errorBar: {
     flexDirection: 'row',
     alignItems: 'center',

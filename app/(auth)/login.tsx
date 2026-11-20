@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ApiError } from '../../src/api/client';
+import { isUnauthorized, userMessage } from '../../src/api/client';
 import { AppButton } from '../../src/components/ui/AppButton';
 import { AppInput } from '../../src/components/ui/AppInput';
 import { useAuth } from '../../src/auth/AuthContext';
@@ -11,7 +11,7 @@ import { radius, spacing } from '../../src/theme/spacing';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
-  const { signIn } = useAuth();
+  const { signIn, isSessionExpired } = useAuth();
   const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -32,13 +32,7 @@ export default function LoginScreen() {
       await signIn({ login: cleanLogin, password });
       setPassword('');
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        setFormError('Неверный логин или пароль');
-      } else if (error instanceof ApiError) {
-        setFormError(error.message);
-      } else {
-        setFormError('Не удалось выполнить вход. Попробуйте ещё раз.');
-      }
+      setFormError(isUnauthorized(error) ? 'Неверный логин или пароль' : userMessage(error));
       setSubmitting(false);
     }
   };
@@ -51,6 +45,12 @@ export default function LoginScreen() {
         </View>
         <Text style={[sheet.title, { color: colors.text }]}>Campus Planner</Text>
         <Text style={[sheet.subtitle, { color: colors.textMuted }]}>Войдите, чтобы увидеть свои задачи</Text>
+        {isSessionExpired && (
+          <View style={[sheet.notice, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="time-outline" size={18} color={colors.primary} />
+            <Text style={[sheet.noticeText, { color: colors.text }]}>Сессия истекла. Войдите снова.</Text>
+          </View>
+        )}
         <AppInput
           label="Логин"
           value={login}
@@ -97,4 +97,12 @@ const sheet = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
   subtitle: { fontSize: 14, textAlign: 'center', marginBottom: spacing.sm },
   formError: { fontSize: 13, textAlign: 'center' },
+  notice: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.sm,
+    padding: spacing.sm + 4,
+  },
+  noticeText: { flex: 1, fontSize: 13 },
 });

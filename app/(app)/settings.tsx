@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { IconName } from '../../src/components/ui/AppButton';
 import { Screen } from '../../src/components/ui/Screen';
 import { useAuth } from '../../src/auth/AuthContext';
-import { AppButton } from '../../src/components/ui/AppButton';
+import { AppButton, IconName } from '../../src/components/ui/AppButton';
 import { useTheme } from '../../src/context/ThemeContext';
 import { ThemeName } from '../../src/theme/colors';
 import { radius, spacing } from '../../src/theme/spacing';

@@ -19,6 +19,8 @@ import { TaskCard } from './TaskCard';
 
 export const SWIPE_ACTION_THRESHOLD = 90;
 export const SWIPE_MAX_DISTANCE = 140;
+/** Сколько после свайпа игнорировать нажатия: иначе отпускание пальца/мыши срабатывает как тап по карточке. */
+const TAP_AFTER_SWIPE_GUARD_MS = 350;
 
 interface SwipeableTaskCardInputs {
   task: Task;
@@ -32,6 +34,18 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
   const { colors } = useTheme();
   const shiftX = useSharedValue(0);
   const isDone = task.status === 'completed';
+  const isSwipeGuarded = useSharedValue(false);
+
+  const releaseSwipeGuard = () => {
+    setTimeout(() => isSwipeGuarded.set(false), TAP_AFTER_SWIPE_GUARD_MS);
+  };
+
+  const unlessJustSwiped =
+    (action: (id: string) => void) =>
+    (id: string): void => {
+      if (isSwipeGuarded.get()) return;
+      action(id);
+    };
 
   const askDeleteConfirmation = () => {
     askConfirmation({
@@ -46,6 +60,10 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
   const dragGesture = usePanGesture({
     activeOffsetX: [-12, 12],
     failOffsetY: [-12, 12],
+    onActivate: () => {
+      'worklet';
+      isSwipeGuarded.set(true);
+    },
     onUpdate: (event) => {
       'worklet';
       shiftX.set(Math.max(-SWIPE_MAX_DISTANCE, Math.min(SWIPE_MAX_DISTANCE, event.translationX)));
@@ -59,6 +77,10 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
       } else if (finalShift <= -SWIPE_ACTION_THRESHOLD) {
         scheduleOnRN(askDeleteConfirmation);
       }
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(releaseSwipeGuard);
     },
   });
 
@@ -91,7 +113,13 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
       </Animated.View>
       <GestureDetector gesture={dragGesture}>
         <Animated.View style={slideStyle}>
-          <TaskCard task={task} onOpen={onOpen} onEdit={onEdit} onToggle={onToggle} onDelete={askDeleteConfirmation} />
+          <TaskCard
+            task={task}
+            onOpen={unlessJustSwiped(onOpen)}
+            onEdit={unlessJustSwiped(onEdit)}
+            onToggle={unlessJustSwiped(onToggle)}
+            onDelete={unlessJustSwiped(askDeleteConfirmation)}
+          />
         </Animated.View>
       </GestureDetector>
     </Animated.View>

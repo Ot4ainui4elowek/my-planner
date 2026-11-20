@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
-import { Text } from 'react-native';
-import { useTheme } from '../../../src/context/ThemeContext';
+import { goBackOrHome } from '../../../src/utils/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { TaskForm } from '../../../src/components/task/TaskForm';
+import { ErrorText } from '../../../src/components/ui/ErrorText';
+import { LoadingState } from '../../../src/components/ui/LoadingState';
 import { Screen } from '../../../src/components/ui/Screen';
 import { useCreateTask } from '../../../src/features/tasks/useTasksQuery';
 import { clearDraft, loadDraft, saveDraft } from '../../../src/storage/storage';
@@ -10,7 +10,6 @@ import { CreateTaskInput } from '../../../src/types/task';
 import { askConfirmation } from '../../../src/utils/confirm';
 
 export default function CreateTaskScreen() {
-  const { colors } = useTheme();
   const createMutation = useCreateTask();
   const [restoredValues, setRestoredValues] = useState<CreateTaskInput | undefined>();
   const [isReady, setReady] = useState(false);
@@ -51,12 +50,18 @@ export default function CreateTaskScreen() {
       onSuccess: async () => {
         wasSaved.current = true;
         await clearDraft();
-        router.back();
+        goBackOrHome();
       },
     });
   };
 
-  if (!isReady) return <Screen>{null}</Screen>;
+  if (!isReady) {
+    return (
+      <Screen>
+        <LoadingState fill />
+      </Screen>
+    );
+  }
 
   return (
     <Screen scrollable>
@@ -69,9 +74,7 @@ export default function CreateTaskScreen() {
           if (!wasSaved.current) void saveDraft(input);
         }}
       />
-      {createMutation.isError && (
-        <Text style={{ color: colors.danger, fontSize: 13 }}>{createMutation.error.message}</Text>
-      )}
+      <ErrorText error={createMutation.error} />
     </Screen>
   );
 }
