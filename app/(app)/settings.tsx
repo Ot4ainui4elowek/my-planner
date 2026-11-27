@@ -6,6 +6,7 @@ import { AppButton, IconName } from '../../src/components/ui/AppButton';
 import { useTheme } from '../../src/context/ThemeContext';
 import { ThemeName } from '../../src/theme/colors';
 import { radius, spacing } from '../../src/theme/spacing';
+import { typo } from '../../src/theme/typography';
 
 const THEME_OPTIONS: { key: ThemeName; label: string; icon: IconName }[] = [
   { key: 'light', label: 'Светлая', icon: 'sunny-outline' },
@@ -15,34 +16,55 @@ const THEME_OPTIONS: { key: ThemeName; label: string; icon: IconName }[] = [
 export default function SettingsScreen() {
   const { colors, themeName, selectTheme } = useTheme();
   const { user, signOut } = useAuth();
+  const initial = user?.name?.trim().charAt(0).toUpperCase() || '?';
 
   return (
     <Screen scrollable>
-      <Text style={[sheet.heading, { color: colors.textMuted }]}>Тема оформления</Text>
-      {THEME_OPTIONS.map((option) => {
-        const isCurrent = option.key === themeName;
-        return (
-          <Pressable
-            key={option.key}
-            style={[
-              sheet.option,
-              { backgroundColor: colors.card, borderColor: isCurrent ? colors.primary : colors.border },
-            ]}
-            onPress={() => selectTheme(option.key)}
-          >
-            <View style={[sheet.iconBox, { backgroundColor: colors.primarySoft }]}>
-              <Ionicons name={option.icon} size={20} color={colors.primary} />
-            </View>
-            <Text style={[sheet.optionText, { color: colors.text }]}>{option.label}</Text>
-            {isCurrent && <Ionicons name="checkmark-circle" size={24} color={colors.primary} />}
-          </Pressable>
-        );
-      })}
-      <Text style={[sheet.heading, sheet.sectionGap, { color: colors.textMuted }]}>Аккаунт</Text>
+      <Text style={[typo.label, sheet.heading, { color: colors.textMuted }]}>Тема оформления</Text>
+      <View style={sheet.tiles}>
+        {THEME_OPTIONS.map((option) => {
+          const isCurrent = option.key === themeName;
+          return (
+            <Pressable
+              key={option.key}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: isCurrent }}
+              style={({ pressed }) => [
+                sheet.tile,
+                { backgroundColor: colors.card, borderColor: isCurrent ? colors.primary : colors.border },
+                pressed && sheet.pressed,
+              ]}
+              onPress={() => selectTheme(option.key)}
+            >
+              <View style={sheet.tileTop}>
+                <Ionicons name={option.icon} size={22} color={isCurrent ? colors.primary : colors.textMuted} />
+                <View
+                  style={[
+                    sheet.radio,
+                    { borderColor: isCurrent ? colors.primary : colors.ring },
+                    isCurrent && { backgroundColor: colors.primary },
+                  ]}
+                >
+                  {isCurrent && <Ionicons name="checkmark" size={12} color={colors.onPrimary} />}
+                </View>
+              </View>
+              <Text style={[typo.bodyStrong, { color: colors.text }]}>{option.label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={[typo.label, sheet.heading, sheet.sectionGap, { color: colors.textMuted }]}>Аккаунт</Text>
       {!!user && (
-        <Text style={[sheet.account, { color: colors.text }]}>
-          {user.name} ({user.login})
-        </Text>
+        <View style={[sheet.account, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={[sheet.avatar, { backgroundColor: colors.hero }]}>
+            <Text style={[sheet.avatarText, { color: colors.heroAccent }]}>{initial}</Text>
+          </View>
+          <View style={sheet.accountInfo}>
+            <Text style={[typo.bodyStrong, { color: colors.text }]}>{user.name}</Text>
+            <Text style={[sheet.login, { color: colors.textMuted }]}>@{user.login}</Text>
+          </View>
+        </View>
       )}
       <AppButton icon="log-out-outline" variant="danger" label="Выйти" onPress={() => void signOut()} />
     </Screen>
@@ -50,17 +72,30 @@ export default function SettingsScreen() {
 }
 
 const sheet = StyleSheet.create({
+  heading: { marginBottom: spacing.xs },
   sectionGap: { marginTop: spacing.md },
-  account: { fontSize: 15, marginBottom: spacing.xs },
-  heading: { fontSize: 13, fontWeight: '600', marginBottom: spacing.xs },
-  option: {
+  tiles: { flexDirection: 'row', gap: spacing.sm + 4 },
+  tile: { flex: 1, borderWidth: 1.5, borderRadius: radius.md, padding: spacing.md - 2, gap: spacing.lg },
+  tileTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  radio: {
+    width: 20,
+    height: 20,
+    borderRadius: radius.xs,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.8 },
+  account: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 4,
-    borderWidth: 2,
+    borderWidth: 1,
     borderRadius: radius.md,
-    padding: spacing.sm + 6,
+    padding: spacing.md - 2,
   },
-  iconBox: { width: 38, height: 38, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  optionText: { flex: 1, fontSize: 16, fontWeight: '600' },
+  avatar: { width: 44, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 18, fontWeight: '800' },
+  accountInfo: { flex: 1, gap: 2 },
+  login: { fontSize: 13 },
 });

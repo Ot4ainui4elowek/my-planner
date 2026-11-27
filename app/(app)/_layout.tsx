@@ -14,8 +14,10 @@ export default function AppLayout() {
         headerStyle: { backgroundColor: colors.background },
         headerShadowVisible: false,
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: '700' },
+        headerTitleStyle: { fontWeight: '800', fontSize: 17 },
         contentStyle: { backgroundColor: colors.background },
+        animation: 'fade',
+        animationDuration: 180,
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Campus Planner' }} />

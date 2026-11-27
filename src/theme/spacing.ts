@@ -3,10 +3,13 @@ export const spacing = {
   sm: 8,
   md: 16,
   lg: 24,
+  xl: 32,
 };
 
+/** Строгие, небольшие скругления. */
 export const radius = {
-  sm: 12,
-  md: 16,
-  lg: 20,
+  xs: 6,
+  sm: 8,
+  md: 12,
+  lg: 16,
 };

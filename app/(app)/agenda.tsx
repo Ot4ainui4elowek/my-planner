@@ -9,14 +9,15 @@ import { LoadingState } from '../../src/components/ui/LoadingState';
 import { Screen } from '../../src/components/ui/Screen';
 import { useTheme } from '../../src/context/ThemeContext';
 import { useTasksQuery, useUpdateTask } from '../../src/features/tasks/useTasksQuery';
-import { radius, spacing } from '../../src/theme/spacing';
+import { spacing } from '../../src/theme/spacing';
+import { typo } from '../../src/theme/typography';
 import { AgendaGroupKey, buildAgenda } from '../../src/utils/agenda';
 import { ThemeColors } from '../../src/theme/colors';
 
 function sectionTint(key: AgendaGroupKey, colors: ThemeColors): string {
   if (key === 'overdue') return colors.danger;
   if (key === 'today') return colors.primary;
-  return colors.text;
+  return colors.textMuted;
 }
 
 export default function AgendaScreen() {
@@ -41,6 +42,7 @@ export default function AgendaScreen() {
           title="Не удалось загрузить задачи"
           description={userMessage(tasksQuery.error)}
           actionLabel="Повторить"
+          actionIcon="refresh"
           onAction={() => void tasksQuery.refetch()}
         />
       </Screen>
@@ -65,16 +67,15 @@ export default function AgendaScreen() {
         ListHeaderComponent={<ErrorText error={updateMutation.error} />}
         renderSectionHeader={({ section }) => (
           <View style={sheet.sectionHeader}>
-            <Text style={[sheet.sectionTitle, { color: sectionTint(section.key, colors) }]}>{section.title}</Text>
-            <View style={[sheet.badge, { backgroundColor: colors.surface }]}>
-              <Text style={[sheet.badgeText, { color: colors.textMuted }]}>{section.data.length}</Text>
-            </View>
+            <View style={[sheet.dot, { backgroundColor: sectionTint(section.key, colors) }]} />
+            <Text style={[typo.label, { color: sectionTint(section.key, colors) }]}>{section.title}</Text>
+            <View style={[sheet.rule, { backgroundColor: colors.border }]} />
+            <Text style={[sheet.count, { color: colors.textMuted }]}>{section.data.length}</Text>
           </View>
         )}
-        renderItem={({ item, index, section }) => (
+        renderItem={({ item, section }) => (
           <AgendaRow
             task={item}
-            index={index}
             isOverdue={section.key === 'overdue'}
             onOpen={(id) => router.push({ pathname: '/task/[id]', params: { id } })}
             onComplete={(id) => updateMutation.mutate({ id, input: { status: 'completed' } })}
@@ -86,6 +87,7 @@ export default function AgendaScreen() {
             title="Нет активных задач"
             description="Все дедлайны закрыты — можно отдохнуть"
             actionLabel="Добавить задачу"
+            actionIcon="add"
             onAction={() => router.push('/task/new')}
           />
         }
@@ -95,15 +97,15 @@ export default function AgendaScreen() {
 }
 
 const sheet = StyleSheet.create({
-  list: { paddingHorizontal: spacing.md + 4, paddingBottom: spacing.lg },
+  list: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    marginTop: spacing.lg - 4,
+    marginBottom: spacing.sm + 2,
   },
-  sectionTitle: { fontSize: 16, fontWeight: '800' },
-  badge: { borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-  badgeText: { fontSize: 12, fontWeight: '700' },
+  dot: { width: 6, height: 6, borderRadius: 1 },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth },
+  count: { fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
 });

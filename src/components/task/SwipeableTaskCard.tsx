@@ -1,18 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, {
-  FadeInDown,
-  FadeOutLeft,
-  interpolate,
-  LinearTransition,
-  useAnimatedStyle,
-  useSharedValue,
-  withSpring,
-} from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../../context/ThemeContext';
-import { spacing } from '../../theme/spacing';
+import { enterFade, exitFade, layoutShift, SNAP_BACK_TIMING } from '../../theme/motion';
+import { radius, spacing } from '../../theme/spacing';
 import { Task } from '../../types/task';
 import { askConfirmation } from '../../utils/confirm';
 import { TaskCard } from './TaskCard';
@@ -71,7 +64,7 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
     onDeactivate: () => {
       'worklet';
       const finalShift = shiftX.get();
-      shiftX.set(withSpring(0, { damping: 16, stiffness: 180 }));
+      shiftX.set(withTiming(0, SNAP_BACK_TIMING));
       if (finalShift >= SWIPE_ACTION_THRESHOLD) {
         scheduleOnRN(onToggle, task.id);
       } else if (finalShift <= -SWIPE_ACTION_THRESHOLD) {
@@ -98,9 +91,9 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
 
   return (
     <Animated.View
-      entering={FadeInDown.duration(300)}
-      exiting={FadeOutLeft.duration(250)}
-      layout={LinearTransition.duration(250)}
+      entering={enterFade}
+      exiting={exitFade}
+      layout={layoutShift}
       style={sheet.slot}
     >
       <Animated.View style={[sheet.zone, sheet.zoneLeft, { backgroundColor: colors.success }, completeZoneStyle]}>
@@ -127,7 +120,7 @@ export function SwipeableTaskCard({ task, onOpen, onEdit, onToggle, onDelete }: 
 }
 
 const sheet = StyleSheet.create({
-  slot: { marginBottom: spacing.sm + 2 },
+  slot: { marginBottom: spacing.sm, borderRadius: radius.md, overflow: 'hidden' },
   zone: {
     position: 'absolute',
     top: 0,
@@ -141,5 +134,5 @@ const sheet = StyleSheet.create({
   },
   zoneLeft: { justifyContent: 'flex-start' },
   zoneRight: { justifyContent: 'flex-end' },
-  zoneText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  zoneText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
 });

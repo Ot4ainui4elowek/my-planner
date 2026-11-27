@@ -10,6 +10,7 @@ import { PRIORITY_LABELS, priorityColor } from '../../../src/constants/priority'
 import { useTheme } from '../../../src/context/ThemeContext';
 import { useDeleteTask, useTaskQuery, useUpdateTask } from '../../../src/features/tasks/useTasksQuery';
 import { radius, spacing } from '../../../src/theme/spacing';
+import { typo } from '../../../src/theme/typography';
 import { TaskRouteParams } from '../../../src/types/navigation';
 import { askConfirmation } from '../../../src/utils/confirm';
 import { formatIsoDate } from '../../../src/utils/date';
@@ -18,14 +19,18 @@ import { isOverdue } from '../../../src/utils/task';
 
 interface DetailRowInputs {
   icon: IconName;
+  label: string;
   color: string;
   text: string;
+  labelColor: string;
+  borderColor: string;
 }
 
-function DetailRow({ icon, color, text }: DetailRowInputs) {
+function DetailRow({ icon, label, color, text, labelColor, borderColor }: DetailRowInputs) {
   return (
-    <View style={sheet.row}>
-      <Ionicons name={icon} size={18} color={color} />
+    <View style={[sheet.row, { borderTopColor: borderColor }]}>
+      <Ionicons name={icon} size={17} color={labelColor} />
+      <Text style={[typo.label, sheet.rowLabel, { color: labelColor }]}>{label}</Text>
       <Text style={[sheet.rowText, { color }]}>{text}</Text>
     </View>
   );
@@ -71,30 +76,43 @@ export default function TaskDetailsScreen() {
   return (
     <Screen scrollable>
       <View style={[sheet.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Text style={[sheet.title, { color: colors.text }]}>{task.title}</Text>
-        <DetailRow icon="book-outline" color={colors.textMuted} text={task.subject} />
-        <DetailRow
-          icon="flag"
-          color={priorityColor(task.priority, colors)}
-          text={`Приоритет: ${PRIORITY_LABELS[task.priority]}`}
-        />
-        <DetailRow
-          icon={isDone ? 'checkmark-circle' : 'time-outline'}
-          color={isDone ? colors.success : colors.textMuted}
-          text={isDone ? 'Выполнено' : 'Активна'}
-        />
-        <DetailRow
-          icon="calendar-outline"
-          color={colors.textMuted}
-          text={`Создана: ${new Date(task.createdAt).toLocaleDateString('ru-RU')}`}
-        />
-        {!!task.dueDate && (
+        <View style={[sheet.stripe, { backgroundColor: priorityColor(task.priority, colors) }]} />
+        <View style={sheet.cardBody}>
+          <Text style={[typo.label, { color: colors.textMuted }]}>{task.subject}</Text>
+          <Text style={[typo.title, sheet.title, { color: colors.text }]}>{task.title}</Text>
+          <DetailRow
+            icon="flag-outline"
+            label="Приоритет"
+            labelColor={colors.textMuted}
+            borderColor={colors.border}
+            color={priorityColor(task.priority, colors)}
+            text={PRIORITY_LABELS[task.priority]}
+          />
+          <DetailRow
+            icon={isDone ? 'checkmark-circle-outline' : 'time-outline'}
+            label="Статус"
+            labelColor={colors.textMuted}
+            borderColor={colors.border}
+            color={isDone ? colors.success : colors.text}
+            text={isDone ? 'Выполнено' : 'Активна'}
+          />
+          <DetailRow
+            icon="calendar-outline"
+            label="Создана"
+            labelColor={colors.textMuted}
+            borderColor={colors.border}
+            color={colors.text}
+            text={new Date(task.createdAt).toLocaleDateString('ru-RU')}
+          />
           <DetailRow
             icon="alarm-outline"
-            color={overdue ? colors.danger : colors.textMuted}
-            text={`Срок: ${formatIsoDate(task.dueDate)}${overdue ? ' (просрочена)' : ''}`}
+            label="Срок"
+            labelColor={colors.textMuted}
+            borderColor={colors.border}
+            color={overdue ? colors.danger : colors.text}
+            text={task.dueDate ? `${formatIsoDate(task.dueDate)}${overdue ? ' · просрочена' : ''}` : '—'}
           />
-        )}
+        </View>
       </View>
       <AppButton
         icon={isDone ? 'refresh' : 'checkmark'}
@@ -122,8 +140,17 @@ export default function TaskDetailsScreen() {
 }
 
 const sheet = StyleSheet.create({
-  card: { borderRadius: radius.lg, padding: spacing.md + 2, gap: spacing.sm + 2, borderWidth: 1 },
-  title: { fontSize: 22, fontWeight: '800', marginBottom: spacing.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  rowText: { fontSize: 15 },
+  card: { flexDirection: 'row', borderRadius: radius.md, borderWidth: 1, overflow: 'hidden', marginBottom: spacing.xs },
+  stripe: { width: 3 },
+  cardBody: { flex: 1, padding: spacing.md, gap: spacing.xs },
+  title: { fontSize: 22, marginBottom: spacing.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm + 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  rowLabel: { flex: 1 },
+  rowText: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });

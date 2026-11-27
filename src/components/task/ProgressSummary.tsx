@@ -1,9 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTheme } from '../../context/ThemeContext';
+import { motion, timing } from '../../theme/motion';
 import { radius, spacing } from '../../theme/spacing';
+import { typo } from '../../theme/typography';
 import { TaskCounts } from '../../utils/task';
 
 interface ProgressSummaryInputs {
@@ -21,39 +22,54 @@ export function ProgressSummary({ counts }: ProgressSummaryInputs) {
   const fillRatio = useSharedValue(ratio);
 
   useEffect(() => {
-    fillRatio.set(withTiming(ratio, { duration: 500 }));
+    fillRatio.set(withTiming(ratio, timing(motion.slow)));
   }, [ratio, fillRatio]);
 
   const fillStyle = useAnimatedStyle(() => ({
     width: `${fillRatio.value * 100}%`,
   }));
 
+  const stats = [
+    { label: 'Активные', value: counts.active },
+    { label: 'Готово', value: counts.completed },
+    { label: 'Всего', value: counts.total },
+  ];
+
   return (
-    <View style={[sheet.box, { backgroundColor: colors.surface }]}>
-      <View style={sheet.captionRow}>
-        <View style={sheet.titleGroup}>
-          <Ionicons name="trending-up" size={18} color={colors.success} />
-          <Text style={[sheet.caption, { color: colors.text }]}>Прогресс</Text>
+    <View style={[sheet.box, { backgroundColor: colors.hero }]}>
+      <View style={sheet.topRow}>
+        <View>
+          <Text style={[typo.label, { color: colors.onHeroMuted }]}>Прогресс</Text>
+          <Text style={[sheet.percent, { color: colors.heroAccent }]}>
+            {Math.round(ratio * 100)}
+            <Text style={sheet.percentSign}>%</Text>
+          </Text>
         </View>
-        <Text style={[sheet.percent, { color: colors.success }]}>{Math.round(ratio * 100)}%</Text>
+        <View style={sheet.stats}>
+          {stats.map((stat) => (
+            <View key={stat.label} style={sheet.stat}>
+              <Text style={[sheet.statValue, { color: colors.onHero }]}>{stat.value}</Text>
+              <Text style={[sheet.statLabel, { color: colors.onHeroMuted }]}>{stat.label}</Text>
+            </View>
+          ))}
+        </View>
       </View>
-      <View style={[sheet.track, { backgroundColor: colors.border }]}>
-        <Animated.View style={[sheet.fill, { backgroundColor: colors.success }, fillStyle]} />
+      <View style={sheet.track}>
+        <Animated.View style={[sheet.fill, { backgroundColor: colors.heroAccent }, fillStyle]} />
       </View>
-      <Text style={[sheet.hint, { color: colors.textMuted }]}>
-        Выполнено {counts.completed} из {counts.total}
-      </Text>
     </View>
   );
 }
 
 const sheet = StyleSheet.create({
-  box: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  captionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  titleGroup: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm - 2 },
-  caption: { fontSize: 15, fontWeight: '700' },
-  percent: { fontSize: 18, fontWeight: '800' },
-  track: { height: 10, borderRadius: 5, overflow: 'hidden' },
-  fill: { height: 10, borderRadius: 5 },
-  hint: { fontSize: 12 },
+  box: { borderRadius: radius.lg, padding: spacing.md + 4, gap: spacing.md },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  percent: { fontSize: 48, fontWeight: '800', letterSpacing: -1.5, lineHeight: 54, marginTop: spacing.xs },
+  percentSign: { fontSize: 24, letterSpacing: 0 },
+  stats: { flexDirection: 'row', gap: spacing.md + 2, paddingBottom: spacing.sm },
+  stat: { alignItems: 'flex-end' },
+  statValue: { fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  statLabel: { fontSize: 11, fontWeight: '600' },
+  track: { height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.12)' },
+  fill: { height: 4, borderRadius: 2 },
 });

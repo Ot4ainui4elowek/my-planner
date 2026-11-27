@@ -4,6 +4,7 @@ import { ChangeEvent, createElement, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
+import { typo } from '../../theme/typography';
 import { formatIsoDate, fromIsoDate, toIsoDate } from '../../utils/date';
 
 interface DateFieldInputs {
@@ -29,7 +30,7 @@ export function DateField({ label, value, onChange }: DateFieldInputs) {
 
   return (
     <View style={sheet.wrapper}>
-      <Text style={[sheet.label, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[typo.label, { color: colors.textMuted }]}>{label}</Text>
       {Platform.OS === 'web' ? (
         <View style={fieldFrame}>
           <Ionicons name="calendar-outline" size={18} color={colors.textMuted} />
@@ -93,15 +94,14 @@ export function DateField({ label, value, onChange }: DateFieldInputs) {
 
 const sheet = StyleSheet.create({
   wrapper: { gap: spacing.xs },
-  label: { fontSize: 13, fontWeight: '600' },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md - 2,
-    paddingVertical: spacing.sm + 4,
+    minHeight: 50,
   },
   valueText: { flex: 1, fontSize: 15 },
   pickerBox: { borderWidth: 1, borderRadius: radius.sm, padding: spacing.sm, alignItems: 'stretch' },

@@ -1,24 +1,34 @@
+import { useState } from 'react';
 import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
+import { typo } from '../../theme/typography';
 
 interface AppInputInputs extends Omit<TextInputProps, 'style'> {
   label: string;
   errorText?: string;
 }
 
-export function AppInput({ label, errorText, ...inputRest }: AppInputInputs) {
+export function AppInput({ label, errorText, onFocus, onBlur, ...inputRest }: AppInputInputs) {
   const { colors } = useTheme();
+  const [isFocused, setFocused] = useState(false);
+  const frameColor = errorText ? colors.danger : isFocused ? colors.primary : colors.border;
+
   return (
     <View style={sheet.wrapper}>
-      <Text style={[sheet.label, { color: colors.textMuted }]}>{label}</Text>
+      <Text style={[typo.label, { color: colors.textMuted }]}>{label}</Text>
       <TextInput
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.ring}
         {...inputRest}
-        style={[
-          sheet.field,
-          { borderColor: errorText ? colors.danger : colors.border, color: colors.text, backgroundColor: colors.card },
-        ]}
+        onFocus={(event) => {
+          setFocused(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setFocused(false);
+          onBlur?.(event);
+        }}
+        style={[sheet.field, { borderColor: frameColor, color: colors.text, backgroundColor: colors.card }]}
       />
       {!!errorText && <Text style={[sheet.error, { color: colors.danger }]}>{errorText}</Text>}
     </View>
@@ -26,14 +36,13 @@ export function AppInput({ label, errorText, ...inputRest }: AppInputInputs) {
 }
 
 const sheet = StyleSheet.create({
-  wrapper: { gap: spacing.xs },
-  label: { fontSize: 13, fontWeight: '600' },
+  wrapper: { gap: spacing.sm - 2 },
   field: {
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.md - 2,
-    paddingVertical: spacing.sm + 4,
+    minHeight: 50,
     fontSize: 15,
   },
-  error: { fontSize: 12 },
+  error: { fontSize: 12, fontWeight: '600' },
 });

@@ -29,18 +29,25 @@ export function AppButton({
     variant === 'primary'
       ? { backgroundColor: colors.primary, borderColor: colors.primary }
       : variant === 'danger'
-        ? { backgroundColor: colors.danger, borderColor: colors.danger }
+        ? { backgroundColor: 'transparent', borderColor: colors.danger }
         : { backgroundColor: colors.card, borderColor: colors.border };
-  const labelColor = variant === 'secondary' ? colors.text : colors.onPrimary;
+  const labelColor =
+    variant === 'secondary' ? colors.text : variant === 'danger' ? colors.danger : colors.onPrimary;
 
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
       onPress={onPress}
-      style={[sheet.base, compact && sheet.compact, surface, disabled && sheet.disabled]}
+      style={({ pressed }) => [
+        sheet.base,
+        compact && sheet.compact,
+        surface,
+        pressed && sheet.pressed,
+        disabled && sheet.disabled,
+      ]}
     >
-      {!!icon && <Ionicons name={icon} size={compact ? 16 : 20} color={labelColor} />}
+      {!!icon && <Ionicons name={icon} size={compact ? 15 : 18} color={labelColor} />}
       <Text style={[sheet.label, compact && sheet.labelCompact, { color: labelColor }]}>{label}</Text>
     </Pressable>
   );
@@ -49,16 +56,17 @@ export function AppButton({
 const sheet = StyleSheet.create({
   base: {
     flexDirection: 'row',
-    gap: spacing.sm - 2,
-    borderWidth: 1,
+    gap: spacing.sm,
+    borderWidth: 1.5,
     borderRadius: radius.sm,
-    paddingVertical: spacing.sm + 6,
+    minHeight: 50,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  compact: { paddingVertical: spacing.sm - 1, paddingHorizontal: spacing.sm + 4 },
-  disabled: { opacity: 0.45 },
-  label: { fontSize: 15, fontWeight: '700' },
+  compact: { minHeight: 34, paddingHorizontal: spacing.sm + 4 },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.4 },
+  label: { fontSize: 15, fontWeight: '700', letterSpacing: 0.2 },
   labelCompact: { fontSize: 13 },
 });

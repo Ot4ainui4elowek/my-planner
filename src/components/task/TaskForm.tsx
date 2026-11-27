@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { PRIORITY_LABELS, PRIORITY_ORDER, priorityColor } from '../../constants/priority';
 import { useTheme } from '../../context/ThemeContext';
 import { radius, spacing } from '../../theme/spacing';
+import { typo } from '../../theme/typography';
 import { CreateTaskInput, TaskPriority } from '../../types/task';
 import { AppButton } from '../ui/AppButton';
 import { AppInput } from '../ui/AppInput';
@@ -79,7 +80,7 @@ export function TaskForm({
           announce({ dueDate: next });
         }}
       />
-      <Text style={[sheet.groupLabel, { color: colors.textMuted }]}>Приоритет</Text>
+      <Text style={[typo.label, { color: colors.textMuted }]}>Приоритет</Text>
       <View style={sheet.priorities}>
         {PRIORITY_ORDER.map((level) => {
           const isSelected = priority === level;
@@ -87,9 +88,10 @@ export function TaskForm({
           return (
             <Pressable
               key={level}
-              style={[
+              style={({ pressed }) => [
                 sheet.chip,
                 { borderColor: isSelected ? tint : colors.border, backgroundColor: isSelected ? tint : colors.card },
+                pressed && sheet.pressed,
               ]}
               onPress={() => {
                 setPriority(level);
@@ -115,8 +117,7 @@ export function TaskForm({
 }
 
 const sheet = StyleSheet.create({
-  form: { gap: spacing.sm + 4 },
-  groupLabel: { fontSize: 13, fontWeight: '600' },
+  form: { gap: spacing.md },
   priorities: { flexDirection: 'row', gap: spacing.sm },
   chip: {
     flex: 1,
@@ -124,8 +125,9 @@ const sheet = StyleSheet.create({
     gap: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: spacing.sm + 3,
+    minHeight: 44,
     borderRadius: radius.sm,
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
+  pressed: { opacity: 0.8 },
 });

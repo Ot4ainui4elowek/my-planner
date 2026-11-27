@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ProgressSummary } from '../../src/components/task/ProgressSummary';
 import { SwipeableTaskCard } from '../../src/components/task/SwipeableTaskCard';
@@ -11,7 +12,9 @@ import { LoadingState } from '../../src/components/ui/LoadingState';
 import { Screen } from '../../src/components/ui/Screen';
 import { useTheme } from '../../src/context/ThemeContext';
 import { useCreateTask, useDeleteTask, useTasksQuery, useUpdateTask } from '../../src/features/tasks/useTasksQuery';
+import { enterFade, exitFade } from '../../src/theme/motion';
 import { radius, spacing } from '../../src/theme/spacing';
+import { typo } from '../../src/theme/typography';
 import { StatusFilter, Task } from '../../src/types/task';
 import { countTasks, filterByStatus, filterTasks, sortByPriority } from '../../src/utils/task';
 
@@ -25,6 +28,7 @@ const FILTER_OPTIONS: { key: StatusFilter; label: string }[] = [
 
 export default function TaskListScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const tasksQuery = useTasksQuery();
   const updateMutation = useUpdateTask();
   const deleteMutation = useDeleteTask();
@@ -92,25 +96,11 @@ export default function TaskListScreen() {
 
   return (
     <Screen>
-      <Stack.Screen
-        options={{
-          title: '',
-          headerRight: () => (
-            <View style={sheet.headerActions}>
-              <Pressable accessibilityLabel="Календарь дедлайнов" hitSlop={10} onPress={() => router.push('/agenda')}>
-                <Ionicons name="calendar-outline" size={24} color={colors.text} />
-              </Pressable>
-              <Pressable accessibilityLabel="Настройки" hitSlop={10} onPress={() => router.push('/settings')}>
-                <Ionicons name="settings-outline" size={24} color={colors.text} />
-              </Pressable>
-            </View>
-          ),
-        }}
-      />
+      <Stack.Screen options={{ headerShown: false }} />
       <FlatList
         data={visibleTasks}
         keyExtractor={(task) => task.id}
-        contentContainerStyle={sheet.list}
+        contentContainerStyle={[sheet.list, { paddingTop: insets.top + spacing.sm }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -131,6 +121,30 @@ export default function TaskListScreen() {
         )}
         ListHeaderComponent={
           <View style={sheet.header}>
+            <View style={sheet.hero}>
+              <View style={sheet.heroTop}>
+                <View style={sheet.headerActions}>
+                  <Pressable
+                    accessibilityLabel="Календарь дедлайнов"
+                    hitSlop={6}
+                    onPress={() => router.push('/agenda')}
+                    style={({ pressed }) => [sheet.calendarButton, { backgroundColor: colors.primarySoft }, pressed && sheet.pressed]}
+                  >
+                    <Ionicons name="calendar" size={16} color={colors.primary} />
+                    <Text style={[sheet.calendarText, { color: colors.primary }]}>Дедлайны</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityLabel="Настройки"
+                    hitSlop={6}
+                    onPress={() => router.push('/settings')}
+                    style={({ pressed }) => [sheet.iconButton, { backgroundColor: colors.card, borderColor: colors.border }, pressed && sheet.pressed]}
+                  >
+                    <Ionicons name="options-outline" size={19} color={colors.text} />
+                  </Pressable>
+                </View>
+              </View>
+              <Text style={[typo.display, { color: colors.text }]}>Мои задачи</Text>
+            </View>
             <ProgressSummary counts={counts} />
             {!!mutationError && (
               <Pressable
@@ -139,14 +153,14 @@ export default function TaskListScreen() {
                   deleteMutation.reset();
                   createMutation.reset();
                 }}
-                style={[sheet.errorBar, { backgroundColor: colors.surface }]}
+                style={[sheet.errorBar, { borderColor: colors.danger }]}
               >
                 <Ionicons name="alert-circle" size={18} color={colors.danger} />
                 <Text style={[sheet.errorText, { color: colors.danger }]}>{userMessage(mutationError)}</Text>
               </Pressable>
             )}
             {isMutating && <ActivityIndicator color={colors.primary} />}
-            <View style={[sheet.searchBox, { backgroundColor: colors.surface }]}>
+            <View style={[sheet.searchBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Ionicons name="search" size={18} color={colors.textMuted} />
               <TextInput
                 style={[sheet.searchInput, { color: colors.text }]}
@@ -161,27 +175,23 @@ export default function TaskListScreen() {
                 </Pressable>
               )}
             </View>
-            <View style={sheet.filters}>
+            <View style={[sheet.segments, { backgroundColor: colors.surface }]}>
               {FILTER_OPTIONS.map((option) => {
                 const isCurrent = option.key === statusFilter;
                 return (
                   <Pressable
                     key={option.key}
-                    style={[
-                      sheet.filter,
-                      { borderColor: isCurrent ? colors.primarySoft : colors.border },
-                      isCurrent && { backgroundColor: colors.primarySoft },
-                    ]}
+                    style={[sheet.segment, isCurrent && [sheet.segmentCurrent, { backgroundColor: colors.card }]]}
                     onPress={() => setStatusFilter(option.key)}
                   >
                     <Text
-                      style={{
-                        color: isCurrent ? colors.primary : colors.textMuted,
-                        fontSize: 13,
-                        fontWeight: isCurrent ? '700' : '400',
-                      }}
+                      numberOfLines={1}
+                      style={[sheet.segmentText, { color: isCurrent ? colors.text : colors.textMuted }]}
                     >
-                      {option.label} {tabCounts[option.key]}
+                      {option.label}
+                    </Text>
+                    <Text style={[sheet.segmentCount, { color: isCurrent ? colors.primary : colors.textMuted }]}>
+                      {tabCounts[option.key]}
                     </Text>
                   </Pressable>
                 );
@@ -198,6 +208,7 @@ export default function TaskListScreen() {
               title="Не удалось загрузить задачи"
               description={userMessage(tasksQuery.error)}
               actionLabel="Повторить"
+              actionIcon="refresh"
               onAction={() => void tasksQuery.refetch()}
             />
           ) : (
@@ -206,6 +217,7 @@ export default function TaskListScreen() {
             title={isSearching ? 'Ничего не найдено' : 'Список пока пуст'}
             description={isSearching ? 'Попробуйте изменить запрос' : 'Добавьте первую учебную задачу'}
             actionLabel={isSearching ? undefined : 'Добавить задачу'}
+            actionIcon="add"
             onAction={isSearching ? undefined : () => router.push('/task/new')}
           />
           )
@@ -213,23 +225,23 @@ export default function TaskListScreen() {
       />
       <Pressable
         accessibilityLabel="Добавить задачу"
-        style={[sheet.fab, { backgroundColor: colors.primary }]}
+        style={({ pressed }) => [sheet.fab, { backgroundColor: colors.primary }, pressed && sheet.pressed]}
         onPress={() => router.push('/task/new')}
       >
-        <Ionicons name="add" size={30} color={colors.onPrimary} />
+        <Ionicons name="add" size={28} color={colors.onPrimary} />
       </Pressable>
       {removedTask ? (
         <Animated.View
-          entering={FadeInDown}
-          exiting={FadeOutDown}
-          style={[sheet.undoBar, { backgroundColor: colors.text }]}
+          entering={enterFade}
+          exiting={exitFade}
+          style={[sheet.undoBar, { backgroundColor: colors.hero }]}
         >
-          <Ionicons name="trash-outline" size={18} color={colors.background} />
-          <Text style={[sheet.undoText, { color: colors.background }]} numberOfLines={1}>
+          <Ionicons name="trash-outline" size={18} color={colors.onHeroMuted} />
+          <Text style={[sheet.undoText, { color: colors.onHero }]} numberOfLines={1}>
             Удалено: {removedTask.title}
           </Text>
           <Pressable onPress={handleUndo} hitSlop={8}>
-            <Text style={[sheet.undoAction, { color: colors.primary }]}>Отменить</Text>
+            <Text style={[sheet.undoAction, { color: colors.heroAccent }]}>Отменить</Text>
           </Pressable>
         </Animated.View>
       ) : null}
@@ -238,14 +250,35 @@ export default function TaskListScreen() {
 }
 
 const sheet = StyleSheet.create({
-  list: { paddingHorizontal: spacing.md + 4, paddingBottom: 110 },
-  header: { gap: spacing.sm + 4, marginBottom: spacing.xs },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + 2 },
+  list: { paddingHorizontal: spacing.md, paddingBottom: 120 },
+  header: { gap: spacing.md - 4, marginBottom: spacing.sm + 4 },
+  hero: { gap: spacing.xs, paddingTop: spacing.xs, paddingBottom: spacing.xs },
+  heroTop: { flexDirection: 'row', justifyContent: 'flex-end' },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  calendarButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 38,
+    paddingHorizontal: spacing.sm + 4,
+    borderRadius: radius.sm,
+  },
+  calendarText: { fontSize: 13, fontWeight: '800', letterSpacing: 0.2 },
+  iconButton: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.75 },
   errorBar: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     borderRadius: radius.sm,
+    borderWidth: 1,
     padding: spacing.sm + 4,
   },
   errorText: { flex: 1, fontSize: 13 },
@@ -253,17 +286,35 @@ const sheet = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderRadius: radius.sm - 2,
+    borderRadius: radius.sm,
+    borderWidth: 1,
     paddingHorizontal: spacing.md - 2,
   },
-  searchInput: { flex: 1, paddingVertical: spacing.sm + 3, fontSize: 15 },
-  filters: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
-  filter: { paddingVertical: 7, paddingHorizontal: spacing.md - 2, borderRadius: 18, borderWidth: 1 },
+  searchInput: { flex: 1, minHeight: 46, fontSize: 15 },
+  segments: { flexDirection: 'row', borderRadius: radius.sm + 2, padding: 3 },
+  segment: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: 36,
+    borderRadius: radius.sm,
+  },
+  segmentCurrent: {
+    shadowColor: '#000000',
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  segmentText: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
+  segmentCount: { fontSize: 12, fontWeight: '800', fontVariant: ['tabular-nums'] },
   undoBar: {
     position: 'absolute',
-    left: spacing.md + 4,
-    right: spacing.md + 4,
-    bottom: spacing.lg + 76,
+    left: spacing.md,
+    right: spacing.md,
+    bottom: spacing.lg + 72,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -272,20 +323,20 @@ const sheet = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   undoText: { flex: 1, fontSize: 14 },
-  undoAction: { fontSize: 14, fontWeight: '800' },
+  undoAction: { fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
   fab: {
     position: 'absolute',
-    right: spacing.md + 4,
-    bottom: spacing.lg + 4,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    right: spacing.md,
+    bottom: spacing.lg,
+    width: 58,
+    height: 58,
+    borderRadius: radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
     shadowColor: '#000000',
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
   },
 });

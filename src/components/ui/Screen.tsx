@@ -26,5 +26,5 @@ export function Screen({ children, scrollable = false }: ScreenInputs) {
 
 const sheet = StyleSheet.create({
   root: { flex: 1 },
-  padded: { padding: spacing.md, gap: spacing.sm },
+  padded: { padding: spacing.md, gap: spacing.sm + 4, paddingBottom: spacing.xl },
 });

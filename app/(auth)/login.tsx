@@ -8,6 +8,7 @@ import { AppInput } from '../../src/components/ui/AppInput';
 import { useAuth } from '../../src/auth/AuthContext';
 import { useTheme } from '../../src/context/ThemeContext';
 import { radius, spacing } from '../../src/theme/spacing';
+import { typo } from '../../src/theme/typography';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -40,13 +41,14 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={[sheet.root, { backgroundColor: colors.background }]}>
       <View style={sheet.form}>
-        <View style={[sheet.logo, { backgroundColor: colors.primarySoft }]}>
-          <Ionicons name="school-outline" size={34} color={colors.primary} />
+        <View style={[sheet.logo, { backgroundColor: colors.hero }]}>
+          <Ionicons name="school" size={26} color={colors.heroAccent} />
         </View>
-        <Text style={[sheet.title, { color: colors.text }]}>Campus Planner</Text>
+        <Text style={[typo.label, { color: colors.textMuted }]}>Campus Planner</Text>
+        <Text style={[typo.display, { color: colors.text }]}>Вход</Text>
         <Text style={[sheet.subtitle, { color: colors.textMuted }]}>Войдите, чтобы увидеть свои задачи</Text>
         {isSessionExpired && (
-          <View style={[sheet.notice, { backgroundColor: colors.primarySoft }]}>
+          <View style={[sheet.notice, { borderColor: colors.primary, backgroundColor: colors.primarySoft }]}>
             <Ionicons name="time-outline" size={18} color={colors.primary} />
             <Text style={[sheet.noticeText, { color: colors.text }]}>Сессия истекла. Войдите снова.</Text>
           </View>
@@ -85,23 +87,23 @@ export default function LoginScreen() {
 
 const sheet = StyleSheet.create({
   root: { flex: 1, justifyContent: 'center' },
-  form: { gap: spacing.sm + 4, padding: spacing.lg, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  form: { gap: spacing.md - 2, padding: spacing.lg, width: '100%', maxWidth: 420, alignSelf: 'center' },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.lg,
+    width: 52,
+    height: 52,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    alignSelf: 'center',
+    marginBottom: spacing.md,
   },
-  title: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  subtitle: { fontSize: 14, textAlign: 'center', marginBottom: spacing.sm },
-  formError: { fontSize: 13, textAlign: 'center' },
+  subtitle: { fontSize: 14, marginTop: -spacing.xs, marginBottom: spacing.md },
+  formError: { fontSize: 13, fontWeight: '600' },
   notice: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     borderRadius: radius.sm,
+    borderWidth: 1,
     padding: spacing.sm + 4,
   },
   noticeText: { flex: 1, fontSize: 13 },

@@ -16,6 +16,7 @@ export function TaskLoadError({ error, onRetry }: TaskLoadErrorInputs) {
       title={isMissing ? 'Задача не найдена' : 'Не удалось загрузить задачу'}
       description={isMissing ? 'Возможно, она была удалена' : userMessage(error)}
       actionLabel={isMissing ? 'К списку задач' : 'Повторить'}
+      actionIcon={isMissing ? 'arrow-back' : 'refresh'}
       onAction={isMissing ? goBackOrHome : onRetry}
     />
   );
